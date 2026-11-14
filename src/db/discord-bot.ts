@@ -58,6 +58,8 @@ export async function getCfg(): Promise<DiscordCfg> {
   const rows = await db.select().from(discordState).where(like(discordState.key, "cfg:%"));
   return Object.fromEntries(CFG_KEYS.map((k) => [k, rows.find((r) => r.key === `cfg:${k}`)?.channelId ?? ""])) as DiscordCfg;
 }
+/** a channel picker on admin/discord is still empty (its menu item gets a dot) */
+export const discordUnset = async () => ready() && Object.values(await getCfg()).some((v) => !v);
 export const setCfg = (k: keyof DiscordCfg, channelId: string) => setState(`cfg:${k}`, { channelId });
 /** the casting calls the voice bots watch; none while discord is off for the site edition */
 export async function castingChannels(): Promise<[string, string]> {

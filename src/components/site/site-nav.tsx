@@ -10,6 +10,7 @@ import { Sparkle, Wordmark } from "./graphics";
 import { useDict } from "./lang";
 import { ThemeToggle } from "./theme-toggle";
 import { cn } from "@/lib/utils";
+import { Dot } from "@/components/site/dot";
 import { SlantPfp } from "./pfp";
 import { SlantBg } from "./slant";
 import { LiveTag } from "./live-tag";
@@ -107,10 +108,6 @@ function MatchLink({ slug, path, big, onClick, clock }: { slug: string; path: st
 }
 
 const dotAt = (base: string, me: boolean, sched: boolean) => (me && base === "/me") || (sched && base === "/scheduling");
-
-function Dot({ className }: { className?: string }) {
-  return <span className={cn("size-2 shrink-0 rounded-full bg-rose shadow-[0_0_0_2px_var(--ink)]", className)} aria-hidden />;
-}
 
 export function SiteNav({ user, nav, register, live, captain, match: initialMatch, sched, bell }: Props) {
   const desk: (Omit<NavItem, "key"> & { key: NavItem["key"] | "admin" })[] = user?.admin ? [...nav, { key: "admin", href: user.admin, base: "/admin", hidden: false }] : nav;

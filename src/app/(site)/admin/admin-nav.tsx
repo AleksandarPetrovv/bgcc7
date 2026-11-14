@@ -8,6 +8,7 @@ import { CalendarClock, ChevronRight, ClipboardCheck, Disc3, Download, Dices, Do
 import { TwitchLogo } from "@/components/site/twitch-logo";
 import { DiscordLogo } from "@/components/site/discord-logo";
 import { Sparkle } from "@/components/site/graphics";
+import { Dot } from "@/components/site/dot";
 import { cn } from "@/lib/utils";
 import type { AdminKey } from "./menu";
 
@@ -35,7 +36,7 @@ const ICONS: Record<AdminKey, React.ComponentType<{ className?: string }>> = {
 
 const spring = { type: "spring", stiffness: 520, damping: 42 } as const;
 
-export function AdminNav({ items }: { items: { key: AdminKey; href: string; label: string; locked: boolean }[] }) {
+export function AdminNav({ items }: { items: { key: AdminKey; href: string; label: string; locked: boolean; dot: boolean }[] }) {
   const path = usePathname();
   // phones: up to 7 a row, rows balanced, so a few sections spread out and get bigger
   const open = items.filter((i) => i.key !== "helper" && !i.locked).length || 1;
@@ -82,6 +83,7 @@ export function AdminNav({ items }: { items: { key: AdminKey; href: string; labe
               )}
             >
               <Icon className={cn("lg:size-3.5", big ? "size-[1.15rem]" : "size-3.5")} />
+              {i.dot && <Dot className="absolute -right-0.5 -top-0.5" />}
             </span>
             <span className="relative hidden min-w-0 flex-1 leading-tight transition-transform duration-300 group-hover:translate-x-0.5 lg:block">{i.label}</span>
             {!active && <ChevronRight className="relative hidden size-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-70 lg:block" aria-hidden />}
