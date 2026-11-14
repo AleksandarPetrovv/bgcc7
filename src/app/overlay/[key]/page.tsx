@@ -7,6 +7,9 @@ import { matchIdFromSlug } from "@/lib/format";
 import { userPath } from "@/lib/data";
 import { isScene } from "@/lib/scenes";
 import { OverlayView } from "./overlay-view";
+import { OfflineScene } from "./offline-scene";
+import { siteUrl } from "@/lib/links";
+import { editionNumber } from "@/lib/format";
 import { currentEdition, ensureEdition } from "@/db";
 import { streamView } from "@/lib/authz";
 
@@ -25,6 +28,7 @@ export default async function Overlay({ params, searchParams }: { params: Promis
     const stage = (await searchParams).stage;
     return wrap(<OverlayView overlayKey="demo" scene={isScene(scene) ? scene : undefined} stage={typeof stage === "string" ? stage : undefined} />);
   }
+  if (key === "offline") return wrap(<OfflineScene num={editionNumber(currentEdition()) || "7"} host={siteUrl().replace(/^https?:\/\//, "")} />);
   await streamView("overlay");
   const f = getFormat();
   const id = matchIdFromSlug(f, key);
