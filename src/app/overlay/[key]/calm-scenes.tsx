@@ -313,6 +313,11 @@ export function CalmScene({ feed }: { feed: OverlayFeed }) {
           <StreamChat lines={feed.chat} rows={6} className={s === "intro" ? "w-[640px]" : "w-[560px]"} delay={1.2} />
         </div>
       )}
+      {!!feed.twitch?.length && (s === "soon" || s === "brb") && (
+        <div className={cn("absolute flex", s === "soon" ? "bottom-[280px] right-[72px]" : "inset-x-0 bottom-[250px] justify-center")}>
+          <StreamChat lines={feed.twitch} rows={s === "soon" ? 6 : 5} pics={false} className={s === "soon" ? "w-[440px]" : "w-[640px]"} delay={1.2} />
+        </div>
+      )}
     </div>
   );
 }

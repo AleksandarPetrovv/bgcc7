@@ -17,9 +17,9 @@ const SIZE = {
 
 const nameColor = (l: FeedChat) => (l.ref ? "var(--balkan-hi)" : l.side ? TEAM[l.side - 1].hi : "var(--paper)");
 
-/** the lobby chat on stream: the newest `rows` lines, bottom-anchored. new lines push the whole list up in one slide that
+/** the lobby chat on stream (`pics` off for Twitch, which has no pictures): the newest `rows` lines, bottom-anchored. new lines push the whole list up in one slide that
  *  starts from wherever the list is, so lines never snap first; one extra line sits above the box and fades out under the top mask */
-export function StreamChat({ lines, rows, size = "full", className, delay = 0 }: { lines: FeedChat[]; rows: number; size?: keyof typeof SIZE; className?: string; delay?: number }) {
+export function StreamChat({ lines, rows, size = "full", pics = true, className, delay = 0 }: { lines: FeedChat[]; rows: number; size?: keyof typeof SIZE; pics?: boolean; className?: string; delay?: number }) {
   const s = SIZE[size];
   const shown = lines.slice(-(rows + 1));
   const keys = shown.map((l) => l.key).join("\n");
@@ -60,7 +60,7 @@ export function StreamChat({ lines, rows, size = "full", className, delay = 0 }:
               className={cn("flex items-center", s.gap)}
               style={{ height: s.row }}
             >
-              <Pfp src={l.avatar} className="shrink-0" style={{ width: s.pfp, height: s.pfp }} />
+              {pics && <Pfp src={l.avatar} className="shrink-0" style={{ width: s.pfp, height: s.pfp }} />}
               <span className={cn("shrink-0 font-display leading-none", l.ref ? "font-black" : "font-bold", s.name)} style={{ color: nameColor(l) }}>
                 {l.name}
               </span>

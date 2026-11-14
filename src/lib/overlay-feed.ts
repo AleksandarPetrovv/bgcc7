@@ -18,6 +18,7 @@ import { getCue, PLAY_LEAD } from "@/lib/overlay-cues";
 import type { OverlayFeed, FeedTeam, FeedMap, FeedStep, FeedGroup, FeedMatch, FeedTurn, FeedClock, FeedChat, LiveScore } from "./overlay-types";
 import type { ChatLine } from "./lobby-chat";
 import { flagChat } from "./chat-filter";
+import { twitchChat } from "./twitch-chat";
 import { streamChatLine } from "./chat-visibility";
 import { nameKey } from "./names";
 import { CHOICE_GAP_MS, deadline, scoreOf, tbDue, turnOf, type DraftView } from "@/lib/draft";
@@ -69,7 +70,7 @@ export function streamChat(lines: ChatLine[], people: Map<string, { avatar: stri
     .slice(-STREAM_CHAT)
     .map((l) => {
       const who = people.get(nameKey(l.from));
-      return { key: `${l.at}:${l.from}:${l.text}`, at: l.at, name: l.from.replace(/_/g, " "), avatar: who?.avatar ?? null, side: l.side ?? who?.side ?? null, ref: !!l.ref, text: l.text };
+      return { key: `${l.at}:${l.from}:${l.text}`, at: l.at, name: l.twitch ? l.from : l.from.replace(/_/g, " "), avatar: who?.avatar ?? null, side: l.side ?? who?.side ?? null, ref: !!l.ref, text: l.text };
     });
 }
 
@@ -288,6 +289,8 @@ export async function buildFeed(matchId: string): Promise<OverlayFeed | null> {
     current,
     live: stage?.released ? shownLive : null,
     chat: streamChat(talk.lines, people),
+    casters: await castersForMatch(m.commentators),
+    twitch: scene === "soon" || scene === "brb" ? streamChat(twitchChat(), new Map()) : undefined,
     scene,
     sceneAuto,
     zoom,

@@ -229,6 +229,45 @@ function demoChat(scene: Scene, local: number, now: number) {
   return streamChat(lines.sort((a, b) => a.at - b.at), PEOPLE);
 }
 
+// the twitch chat of the stream: [seconds into the scene (negative = already there), who, text]. the "!" line never reaches the stream
+const TWITCH: Partial<Record<Scene, Say[]>> = {
+  soon: [
+    [-26, "mimi_rhythm", "evening everyone"],
+    [-22, "StefoPlays", "kolko ostava do start?"],
+    [-19, "tony_the_clicker", "!schedule"],
+    [-16, "nikito_cs", "Shopska Salad gonna take this ngl"],
+    [-12, "dida_plays", "Здравейте от Пловдив!"],
+    [-8, "borisov_g", "banitsa gang >>>"],
+    [-4, "Kaloyan_osu", "who's casting today?"],
+    [0.6, "stoyan99", "hype hype hype"],
+    [1.8, "mimi_rhythm", "кога почва най-накрая xd"],
+    [3.2, "nikito_cs", "mrekk is insane, watch"],
+    [4.4, "StefoPlays", "gl to both teams"],
+    [5.6, "dida_plays", "Pog"],
+    [6.8, "tony_the_clicker", "first time watching, how does 2v2 work?"],
+    [7.6, "Kaloyan_osu", "teams of 2, pick and ban"],
+  ],
+  brb: [
+    [-24, "borisov_g", "that last map was so close"],
+    [-20, "mimi_rhythm", "gg"],
+    [-16, "StefoPlays", "hubava igra"],
+    [-12, "nikito_cs", "!bracket"],
+    [-8, "dida_plays", "brb too, getting snacks"],
+    [-4, "stoyan99", "Kappa"],
+    [0.8, "Kaloyan_osu", "who won the roll?"],
+    [2, "tony_the_clicker", "red i think"],
+    [3.2, "StefoPlays", "ok vrashtam se sled minuta"],
+    [4.4, "mimi_rhythm", "this break music slaps"],
+    [5.4, "borisov_g", "LUL"],
+  ],
+};
+
+/** the twitch chat so far, through the same filters as the lobby chat */
+function demoTwitch(scene: Scene, local: number, now: number) {
+  const lines: ChatLine[] = (TWITCH[scene] ?? []).filter(([t]) => t <= local).map(([t, from, text]) => ({ at: Math.round(now - local * 1000 + t * 1000), from, text, twitch: true }));
+  return TWITCH[scene] ? streamChat(lines, new Map()) : undefined;
+}
+
 const STEPS: FeedStep[] = [
   { team: 1, kind: "ban", slot: "HR2", winner: null },
   { team: 2, kind: "ban", slot: "DT3", winner: null },
