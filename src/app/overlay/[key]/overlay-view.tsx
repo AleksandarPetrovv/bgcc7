@@ -6,6 +6,7 @@ import type { OverlayFeed } from "@/lib/overlay-types";
 import type { Scene } from "@/lib/scenes";
 import { useSSE } from "@/components/site/use-sse";
 import { DemoScenes } from "@/components/site/demo-scenes";
+import { Casters } from "@/components/site/casters";
 import { useDict } from "@/components/site/lang";
 import { CalmScene } from "./calm-scenes";
 import { MappoolScene } from "./mappool-scene";
@@ -113,6 +114,8 @@ function OverlaySubscription({ url, onPick }: { url: string; onPick?: (scene: Sc
           {scene === "gameplay" ? <GameplayScene feed={view} /> : scene === "mappool" ? <MappoolScene feed={view} /> : scene === "schedule" ? <ScheduleScene feed={view} /> : scene === "bracket" ? <BracketScene feed={view} /> : <CalmScene feed={view} />}
         </div>
       )}
+      {/* under the header at the right edge: past the team plates (end at y 140) and clear of the round and bracket lockups; z-40 keeps it above every scene, under the wipe */}
+      <Casters casters={feed?.casters} className="absolute right-[40px] top-[146px] z-40" />
       <AnimatePresence>{wipe > 0 && <Wipe key={wipe} />}</AnimatePresence>
     </StageFrame>
     {onPick && feed?.demo && (

@@ -1,5 +1,6 @@
 import "server-only";
 import { isScene, type Scene } from "@/lib/scenes";
+import { demoCasters } from "@/lib/demo-casters";
 import { type OverlayFeed, type FeedClock, type FeedStep, type FeedTurn, type LiveScore } from "@/lib/overlay-types";
 import { sse } from "@/lib/sse";
 import { getPoolStages } from "@/db/mappools";
@@ -380,6 +381,8 @@ function demo(pin: Scene | null, startedAt: number): OverlayFeed {
     current,
     live,
     chat: demoChat(scene, local, now),
+    twitch: demoTwitch(scene, local, now),
+    casters: demoCasters(elapsed),
     scene,
     sceneAuto: !pin,
     demo: TIMELINE.map(([sc]) => sc),

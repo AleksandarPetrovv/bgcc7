@@ -8,6 +8,7 @@ import { useFormat } from "@/components/site/tournament";
 import { Pfp } from "@/components/site/pfp";
 import { SlantBg } from "@/components/site/slant";
 import { Wordmark } from "@/components/site/graphics";
+import { Casters } from "@/components/site/casters";
 import { cn } from "@/lib/utils";
 import { Wheel, type Tone } from "./wheel";
 import { DrawFinale } from "./finale";
@@ -285,8 +286,12 @@ export function DrawStage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // casters render straight from the prop, so a feed that only changed who is talking never enters the queue
+  const lastIn = useRef(feed);
   useEffect(() => {
-    if (feed === cur.current) return;
+    const was = lastIn.current;
+    lastIn.current = feed;
+    if (feed === cur.current || (Object.keys(feed) as (keyof DrawFeed)[]).every((k) => k === "casters" || feed[k] === was[k])) return;
     queue.current.push(feed);
     pump();
   }, [feed, pump]);

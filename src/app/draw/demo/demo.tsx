@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { FeedCaster } from "@/lib/overlay-types";
+import { demoCasters } from "@/lib/demo-casters";
 import { addPick, EMPTY_DRAW, nextWheel, onWheel, type DrawFeed, type DrawPlayer, type DrawState } from "@/lib/draw";
 import { DrawStage } from "@/components/site/draw/draw-stage";
 import { DemoScenes } from "@/components/site/demo-scenes";
 import { useDict } from "@/components/site/lang";
 import { useFormat } from "@/components/site/tournament";
-import { DrawThanks } from "../thanks";
 
 // real osu! players so the demo looks like a draw; nothing here is saved
 const A: [number, string][] = [
@@ -30,13 +31,12 @@ const SLOW_SLOTS = 2;
 const END_MS = 2000;
 const TEAMS_MS = 10000;
 const REVEAL_MS = 1100;
-const THANKS_AFTER_MS = 4000;
-const RESTART_MS = 10000;
+const RESTART_MS = 14000;
 // how long the stage plays one pick, measured on /draw/demo (2026-11-14); it only spaces the planned picks, each one still waits
 // for the stage to go idle
 const playMs = (w: "a" | "b", pace: number, first: boolean, both: boolean) => (both ? 3220 : pace > 1 ? (w === "a" ? 305 : 335) : w === "b" ? 9720 : first ? 7530 : 8520);
 
-const feedOf = (s: DrawState): DrawFeed => ({ open: true, a: PA, b: PB, taken: [], pairs: s.pairs.map(({ a, b }) => ({ a, b })), seq: s.seq, last: s.last, redo: false, ended: false, seeds: null, bracket: null, thanks: false, build: "" });
+const feedOf = (s: DrawState): DrawFeed => ({ open: true, a: PA, b: PB, taken: [], pairs: s.pairs.map(({ a, b }) => ({ a, b })), seq: s.seq, last: s.last, redo: false, ended: false, seeds: null, bracket: null, build: "" });
 
 // read in handlers and timers only, never during render
 const now = () => performance.now();
@@ -44,9 +44,9 @@ const now = () => performance.now();
 /** one moment of the run: from `at` ms the stage shows `feed`; a `pick` waits for the stage to finish the one before */
 type Beat = { at: number; feed: DrawFeed; speed: number; pick: boolean };
 type Run = { beats: Beat[]; len: number };
-const sceneOf = (f: DrawFeed) => (f.thanks ? 3 : f.bracket ? 2 : f.ended ? 1 : 0);
+const sceneOf = (f: DrawFeed) => (f.bracket ? 2 : f.ended ? 1 : 0);
 
-/** a whole demo run laid out in time: random picks like a real draw, then End, the bracket reveal and "thanks for watching" */
+/** a whole demo run laid out in time: random picks like a real draw, then End and the bracket reveal, held full before a new run */
 function plan(r1: [number, number][]): Run {
   let s = EMPTY_DRAW;
   let t = 0;
@@ -72,7 +72,7 @@ function plan(r1: [number, number][]): Run {
     t += playMs(w, pace, first, both);
   }
   // the demo ends like a real draw: End shows the final teams, then the bracket opens and fills one team at a time,
-  // seeded like the real one (average seed of the pair), then the overlay's "thanks for watching" and a new run
+  // seeded like the real one (average seed of the pair), then a new run
   const done = feedOf(s);
   const seeds = s.pairs.map((p, pair) => ({ pair, avg: (seedOf(p.a) + seedOf(p.b!)) / 2, best: Math.min(seedOf(p.a), seedOf(p.b!)) })).sort((x, y) => x.avg - y.avg || x.best - y.best);
   const ended: DrawFeed = { ...done, ended: true, seeds: seeds.map(({ pair, avg }) => ({ pair, avg })), seq: done.seq + 1, last: null };
@@ -85,9 +85,6 @@ function plan(r1: [number, number][]): Run {
     beats.push({ at: t, feed: { ...ended, seq: ended.seq + 1 + shown, bracket: { shown, r1: slots } }, speed: 1, pick: false });
     if (shown < total) t += shown < SLOW_SLOTS || shown >= total - SLOW_SLOTS ? REVEAL_MS : REVEAL_MS / FAST;
   }
-  t += THANKS_AFTER_MS;
-  const full = beats.at(-1)!.feed;
-  beats.push({ at: t, feed: { ...full, seq: full.seq + 1, thanks: true }, speed: 1, pick: false });
   return { beats, len: t + RESTART_MS };
 }
 
@@ -144,13 +141,25 @@ export function DrawDemo() {
     return () => clearTimeout(timer.current);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the picker's scenes: the spins (a fresh run), the final teams, the bracket reveal, "thanks for watching"
-  const scenes = [t.admin.wheel.spin, t.admin.wheel.end, t.admin.wheel.bracket, t.admin.stream.scenes.end];
+  // its own clock, apart from the run: a new feed object only when someone starts or stops talking
+  const [casters, setCasters] = useState<FeedCaster[]>([]);
+  useEffect(() => {
+    const start = now();
+    const id = setInterval(() => {
+      const next = demoCasters((now() - start) / 1000);
+      setCasters((cur) => (cur.map((c) => c.id).join() === next.map((c) => c.id).join() ? cur : next));
+    }, 400);
+    return () => clearInterval(id);
+  }, []);
+  const feed = useMemo(() => ({ ...view.beat.feed, casters }), [view.beat.feed, casters]);
+
+  // the picker's scenes: the spins (a fresh run), the final teams, and the bracket reveal
+  const scenes = [t.admin.wheel.spin, t.admin.wheel.end, t.admin.wheel.bracket];
   const pick = (i: number) => (i ? jump(run.current.beats.find((b) => sceneOf(b.feed) === i)!.at) : jump(0, plan(r1)));
 
   return (
     <>
-      <DrawStage key={view.mount} feed={view.beat.feed} onIdle={onIdle} wordmark speed={view.beat.speed} thanks={<DrawThanks />} />
+      <DrawStage key={view.mount} feed={feed} onIdle={onIdle} wordmark speed={view.beat.speed} />
       <DemoScenes options={scenes} index={sceneOf(view.beat.feed)} onPick={pick} />
     </>
   );
