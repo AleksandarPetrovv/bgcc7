@@ -200,8 +200,8 @@ export function describe(action: string, payload: unknown, c: LogCtx, h: LogHelp
     case "stream.scene": {
       if (p.scene === null) return bg ? `включи автоматичната смяна на стрийм сцената за ${match()}` : `enabled automatic stream scenes for ${match()}`;
       const scenes: Record<string, string> = bg
-        ? { soon: "Започваме скоро", intro: "Отбори", mappool: "Мапове", gameplay: "Игра", winner: "Победител", brb: "Връщаме се", end: "Благодарим", schedule: "Програма", bracket: "Схема" }
-        : { soon: "Starting soon", intro: "Teams", mappool: "Mappool", gameplay: "Gameplay", winner: "Winner", brb: "Be right back", end: "Thanks for watching", schedule: "Schedule", bracket: "Bracket" };
+        ? { soon: "Започваме скоро", intro: "Отбори", mappool: "Мапове", gameplay: "Игра", winner: "Победител", brb: "Връщаме се", schedule: "Програма", bracket: "Схема" }
+        : { soon: "Starting soon", intro: "Teams", mappool: "Mappool", gameplay: "Gameplay", winner: "Winner", brb: "Be right back", schedule: "Schedule", bracket: "Bracket" };
       const key = text(p.scene) ?? "";
       const scene = Object.hasOwn(scenes, key) ? scenes[key] : undefined;
       return scene

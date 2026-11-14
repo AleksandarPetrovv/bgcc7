@@ -38,7 +38,7 @@ function settleSometimes(matchId: string) {
 }
 
 const RESULTS_HOLD = 15_000;
-// on auto, after the last map: the winner, the bracket playing the result (paused while zoomed by hand), the schedule, then "thanks for watching"
+// on auto, after the last map: the winner, the bracket playing the result (paused while zoomed by hand), the schedule, then the winner again for good
 const WINNER_HOLD = 30_000;
 const BRACKET_HOLD = 30_000;
 const SCHEDULE_HOLD = 30_000;
@@ -249,7 +249,7 @@ export async function buildFeed(matchId: string): Promise<OverlayFeed | null> {
   const wonFor = winner === null ? 0 : now - wonSince(matchId, `${winner}:${score}`, cue?.finishedAt != null ? cue.finishedAt + RESULTS_HOLD : now);
   const pause = zoomPause(matchId, now);
   const bracketFor = wonFor - WINNER_HOLD - pause.paused;
-  const done: Scene = wonFor < WINNER_HOLD ? "winner" : bracketFor < BRACKET_HOLD || pause.held ? "bracket" : bracketFor < BRACKET_HOLD + SCHEDULE_HOLD ? "schedule" : "end";
+  const done: Scene = wonFor < WINNER_HOLD ? "winner" : bracketFor < BRACKET_HOLD || pause.held ? "bracket" : bracketFor < BRACKET_HOLD + SCHEDULE_HOLD ? "schedule" : "winner";
   const auto: Scene = inPlay || countingIn || results || aborted ? "gameplay" : winner !== null ? done : draft?.open ? (introDone ? "mappool" : "intro") : "soon";
 
   const o = sceneRow[0]?.scene;

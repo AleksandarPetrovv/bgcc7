@@ -49,7 +49,6 @@ export function DrawStage({
   onIdle,
   wordmark,
   admin,
-  thanks,
   speed = 1,
 }: {
   feed: DrawFeed;
@@ -57,8 +56,6 @@ export function DrawStage({
   wordmark?: boolean;
   /** the host's page: a narrower column, so the board stays 4 wide, and the teams and bracket stay small views in the page */
   admin?: boolean;
-  /** the closing screen once the host ends the show (the overlay's "thanks for watching") */
-  thanks?: React.ReactNode;
   /** plays spins, flights and holds this many times faster (the demo skips through the middle of the draw) */
   speed?: number;
 }) {
@@ -390,35 +387,22 @@ export function DrawStage({
   const seeded = s.seeds?.map(({ pair, avg }) => ({ ...pairTeams[pair], avg })) ?? pairTeams;
 
   const bracket = final ? s.bracket : null;
-  const closing = final && s.thanks && !!thanks;
   const bracketView = (cover?: boolean) => bracket && <DrawBracket key="bracket" teams={pairTeams} r1={bracket.r1} shown={bracket.shown} cover={cover} />;
 
   return (
     <>
       {/* viewers: the bracket opens full screen over the teams */}
       {!admin && <AnimatePresence>{bracketView(true)}</AnimatePresence>}
-      {!admin && (
-        <AnimatePresence>
-          {closing && (
-            <motion.div key="thanks" className="fixed inset-0 z-[60]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
-              {thanks}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      )}
       <AnimatePresence mode="wait" initial={false}>
-      {admin && closing ? (
-        <motion.div key="thanks" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
-          {thanks}
-        </motion.div>
-      ) : admin && bracket ? (
+      {admin && bracket ? (
         bracketView()
       ) : final ? (
         <DrawFinale key="finale" teams={seeded} compact={admin} />
       ) : (
         <motion.div key="stage" exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
           <div ref={root} className="@container w-full">
-            <header className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-3 @3xl:mb-8">
+            <header className="relative mb-6 flex flex-wrap items-end gap-x-6 gap-y-3 @3xl:mb-8">
+              <Casters casters={feed.casters} small={admin} className="absolute right-0 top-full z-10 mt-2" />
               {wordmark && (
                 <span className="in-drop" style={at(0, 0.05)}>
                   <Wordmark size="md" className="text-paper" />

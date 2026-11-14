@@ -213,7 +213,7 @@ export const adminSetup = {
     delay: "Last update %seconds%s ago",
     zoomIn: "Zoom In",
     zoomOut: "Zoom Out",
-    scenes: { auto: "Auto", soon: "Starting Soon", intro: "Teams", mappool: "Mappool", gameplay: "Gameplay", winner: "Winner", brb: "Be Right Back", end: "Thanks for Watching", schedule: "Schedule", bracket: "Bracket" } as Record<string, string>,
+    scenes: { auto: "Auto", soon: "Starting Soon", intro: "Teams", mappool: "Mappool", gameplay: "Gameplay", winner: "Winner", brb: "Be Right Back", schedule: "Schedule", bracket: "Bracket" } as Record<string, string>,
   },
   staffHelp: "Permission is what someone can do in admin. Public roles are what the staff page shows.",
   addStaff: "Add someone",
@@ -313,7 +313,7 @@ export const adminSetup = {
   globalRank: "Rank",
   badges: "Badges",
   out: "Out",
-  wheel: { spin: "Spin", end: "Teams", bracket: "Bracket", reveal: (m: number, h: number) => `Draw RO16 M${m} ${h}/2`, finish: "End", undo: "Undo", redo: "Redo", stream: "Open Stream View", undoTitle: "Undo Live Data", undoText: "Undoing this step changes real data that is live right now. It wipes every match result, draft, lobby, schedule and pickem. A database backup is taken first." },
+  wheel: { spin: "Spin", end: "Teams", bracket: "Bracket", reveal: (m: number, h: number) => `Draw RO16 M${m} ${h}/2`, undo: "Undo", redo: "Redo", stream: "Open Stream View", undoTitle: "Undo Live Data", undoText: "Undoing this step changes real data that is live right now. It wipes every match result, draft, lobby, schedule and pickem. A database backup is taken first." },
   notEnough: (have: number, need: number) => `${have} of ${need} ranked players approved`,
   bwsLock: {
     lock: "Lock BWS Ranks",

@@ -11,8 +11,7 @@ import { useFormat } from "@/components/site/tournament";
 import { Btn } from "@/components/admin/form";
 import { SlantButton } from "@/components/site/slant";
 import { Popup, PopupTitle } from "@/components/site/popup";
-import { bracket, end, finish, last, redo, reveal, spin, undo } from "./actions";
-import { DrawThanks } from "@/app/draw/thanks";
+import { bracket, end, last, redo, reveal, spin, undo } from "./actions";
 import { nextWheel, onWheel } from "@/lib/draw";
 
 export function DrawControls({ initial, closed }: { initial: DrawFeed; closed: React.ReactNode }) {
@@ -38,19 +37,21 @@ export function DrawControls({ initial, closed }: { initial: DrawFeed; closed: R
       if (!r?.ok) setError(errorText(t, r?.error));
     });
   // the undo step from a full bracket clears every match result, draft, lobby, schedule and pickem (undoDraw in db/draw.ts)
-  const wipes = !feed.thanks && !!b && b.shown === slots;
+  const wipes = !!b && b.shown === slots;
 
   // one wrapper: the admin template animates its direct children as a whole, which would swallow these intros
   return (
     <div className="[--s:0.07s]">
       {feed.open && (
         <div className="mb-8 flex flex-wrap items-center gap-3 [--d:0.15s]">
-          <span className="in-left [--i:0]">
-            {/* each click shows the next step: the teams, the bracket, the round of 16 one team at a time, then End closes the show */}
-            <SlantButton onClick={act(b ? (b.shown >= slots ? finish : reveal) : feed.ended ? bracket : full ? end : lastTeam ? last : spin)} disabled={busy || feed.thanks} className="min-w-[9rem] justify-center px-8 py-3 text-lg" fill="shadow-[4px_4px_0_0_var(--rose-deep)]">
-              {b ? (b.shown >= slots ? t.admin.wheel.finish : t.admin.wheel.reveal(Math.floor(b.shown / 2) + 1, (b.shown % 2) + 1)) : feed.ended ? t.admin.wheel.bracket : full ? t.admin.wheel.end : lastTeam ? t.wheel.team(teams) : t.admin.wheel.spin}
-            </SlantButton>
-          </span>
+          {!wipes && (
+            <span className="in-left [--i:0]">
+              {/* each click shows the next step: the teams, the bracket, the round of 16 one team at a time; a full bracket is the end */}
+              <SlantButton onClick={act(b ? reveal : feed.ended ? bracket : full ? end : lastTeam ? last : spin)} disabled={busy} className="min-w-[9rem] justify-center px-8 py-3 text-lg" fill="shadow-[4px_4px_0_0_var(--rose-deep)]">
+                {b ? t.admin.wheel.reveal(Math.floor(b.shown / 2) + 1, (b.shown % 2) + 1) : feed.ended ? t.admin.wheel.bracket : full ? t.admin.wheel.end : lastTeam ? t.wheel.team(teams) : t.admin.wheel.spin}
+              </SlantButton>
+            </span>
+          )}
           <span className="in-left [--i:1]">
             <Btn tone="outline" onClick={wipes ? () => setWarn(true) : act(undo)} disabled={busy || !feed.pairs.length}>
               <Undo2 className="size-4" aria-hidden />
@@ -71,7 +72,7 @@ export function DrawControls({ initial, closed }: { initial: DrawFeed; closed: R
       )}
       {/* the stage's own top-to-bottom intro starts once the controls are in */}
       <div className="[--draw-d:0.4s]">
-        <DrawLive initial={initial} closed={closed} admin thanks={<DrawThanks inline />} onFeed={setFeed} onIdle={setIdle} />
+        <DrawLive initial={initial} closed={closed} admin onFeed={setFeed} onIdle={setIdle} />
       </div>
       <Popup open={warn} onClose={() => setWarn(false)} shadow={6} className="max-w-lg p-5 sm:p-7">
         <div className="[--s:0.06s] [--d:0.1s]">

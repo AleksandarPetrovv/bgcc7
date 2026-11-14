@@ -1,6 +1,6 @@
 "use server";
 
-import { endDraw, finishDraw, lastDraw, openBracket, redoDraw, revealBracket, spinDraw, undoDraw } from "@/db/draw";
+import { endDraw, lastDraw, openBracket, redoDraw, revealBracket, spinDraw, undoDraw } from "@/db/draw";
 import { announceTeams } from "@/db/discord-bot";
 import { guard } from "@/lib/admin-action";
 
@@ -22,4 +22,3 @@ export const end = async () =>
     announceTeams();
     return { log: { on: true } };
   });
-export const finish = async () => guard("host", "draw.end", async () => ((await finishDraw()) === null ? { ok: false, error: "invalid" } : { log: { on: true } }));

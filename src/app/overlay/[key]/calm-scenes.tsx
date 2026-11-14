@@ -297,26 +297,8 @@ function Break({ feed }: { feed: OverlayFeed }) {
   );
 }
 
-/** "thanks for watching": the end of a match on stream, and of the team draw (/draw shows it in the overlay's stage) */
-export function ThanksScene({ num }: { num: string }) {
-  return (
-    <div className="absolute inset-0 overflow-hidden text-paper">
-      <Backdrop num={num} tint="var(--white)" />
-      <div className="absolute inset-x-0 top-[200px] flex flex-col items-center">
-        <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease: EASE }}>
-          <Lockup num={num} size={190} animate />
-        </motion.div>
-        <motion.div className="mt-28 flex flex-col items-center" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15, ease: EASE }}>
-          <Echo text="Thanks for watching!" className="text-[84px]" />
-        </motion.div>
-      </div>
-    </div>
-  );
-}
-
 export function CalmScene({ feed }: { feed: OverlayFeed }) {
   const s = feed.scene;
-  if (s === "end") return <ThanksScene num={editionNum(feed)} />;
   if (s !== "soon" && s !== "intro" && s !== "winner" && s !== "brb") return null;
   const tint = s === "winner" && feed.match.winner ? TEAM[feed.match.winner - 1].c : s === "soon" ? "var(--white)" : "var(--rose)";
   return (

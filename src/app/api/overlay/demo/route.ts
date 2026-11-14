@@ -86,7 +86,6 @@ const TIMELINE: [Scene, number][] = [
   ["gameplay", PRE + PLAY + AFTER],
   ["winner", 10],
   ["bracket", 26],
-  ["end", 7],
   ["brb", 6],
   ["schedule", 8],
 ];
@@ -309,7 +308,7 @@ function demo(pin: Scene | null, startedAt: number): OverlayFeed {
     score = [1, 1];
     current = POOL.find((m) => m.slot === "DT1") ?? null;
     live = local < PRE ? null : gameplay(local - PRE, now);
-  } else if (scene === "winner" || scene === "bracket" || scene === "end") {
+  } else if (scene === "winner" || scene === "bracket") {
     steps = STEPS.map((x) => (x.winner === null && x.kind === "pick" ? { ...x, winner: 1 } : x));
     score = [5, 2];
     winner = 1;
