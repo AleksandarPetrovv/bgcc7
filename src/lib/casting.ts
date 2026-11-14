@@ -47,9 +47,10 @@ export function setSpeaking(slot: number, id: string, on: boolean) {
   );
 }
 
-export function leftCall(slot: number) {
+/** no bot listens in this call any more, so nobody there can be heard talking */
+export function quietCall(slot: number) {
   calls[slot].speaking.clear();
-  setPresent(slot, []);
+  changed();
 }
 
 const MAX = 3;
