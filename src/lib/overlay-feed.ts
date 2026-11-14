@@ -27,6 +27,7 @@ import { bracketZoom, zoomPause } from "@/lib/overlay-zoom";
 import { canSee } from "@/lib/authz";
 import { globalStore } from "@/lib/global-store";
 import { BUILD } from "@/lib/build";
+import { castersForMatch } from "@/lib/casting";
 
 // feeds rebuild several times a second; the draft timer check (which can write) only needs ~1/s
 const settledAt = globalStore("bgccSettledAt", () => new Map<string, number>());

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray, isNotNull, like, sql } from "drizzle-orm";
+import { eq, inArray, isNotNull, like, sql } from "drizzle-orm";
 import { currentEdition, db, detached, isBGCC6, withEdition } from "./index";
 import { discordState, discordTeams, drafts, staff, users } from "./schema";
 import { getMatchRows, getMatches, getTeams, type MatchRow } from "./tournament";
@@ -14,12 +14,13 @@ import { deadlineSoonMessage, matchLabel, noRefMessage, refGoneMessage, poolClos
 import { walkoverOf } from "@/lib/out";
 import { getSkillLayouts } from "./format-plan";
 import { MODS, MOD_ORDER } from "@/lib/mods";
-import { addRole, botUser, createChannel, createRole, moveRoles, deleteChannel, deleteMessage, editMessage, deleteRole, discordReady, dm, editChannel, editRole, guildChannels, guildId, guildRoles, memberRoles, post, removeRole, type Overwrite } from "@/lib/discord";
+import { addRole, botUser, createChannel, createRole, moveRoles, deleteChannel, setAfkChannel, deleteMessage, editMessage, deleteRole, discordReady, dm, editChannel, editRole, guildChannels, guildId, guildRoles, memberRoles, post, removeRole, type Overwrite } from "@/lib/discord";
 import { staffNames } from "@/lib/staff-names";
 import { ROLES, type Role } from "@/lib/roles";
 import { dicts } from "@/lib/i18n/dict";
 import { globalStore } from "@/lib/global-store";
 import { getSettings } from "./settings";
+import { discordByName } from "./users";
 import { drawDone } from "@/lib/sections";
 
 const ready = () => discordReady() && !isBGCC6();
@@ -47,8 +48,10 @@ const setState = (key: string, v: Partial<State>) =>
   db.insert(discordState).values({ key, ...v, updatedAt: new Date() }).onConflictDoUpdate({ target: discordState.key, set: { ...v, updatedAt: new Date() } });
 
 /** the channels a host picks on admin/discord; the bot never makes or deletes any of them */
-export const CFG_KEYS = ["results", "pool", "hosts", "staff", "referees", "streamers", "mappooling", "staffVoice", "casting"] as const;
-export const CFG_VOICE: readonly CfgKey[] = ["staffVoice", "casting"];
+/** casting call 1 and 2, watched by bot 1 and bot 2 (lib/discord-gateway.ts) */
+export const CFG_CASTING = ["casting1", "casting2"] as const;
+export const CFG_KEYS = ["results", "pool", "hosts", "staff", "referees", "streamers", "mappooling", "staffVoice", "afk", ...CFG_CASTING] as const;
+export const CFG_VOICE: readonly CfgKey[] = ["staffVoice", "afk", ...CFG_CASTING];
 export type CfgKey = (typeof CFG_KEYS)[number];
 export type DiscordCfg = Record<CfgKey, string>;
 export async function getCfg(): Promise<DiscordCfg> {
@@ -56,6 +59,12 @@ export async function getCfg(): Promise<DiscordCfg> {
   return Object.fromEntries(CFG_KEYS.map((k) => [k, rows.find((r) => r.key === `cfg:${k}`)?.channelId ?? ""])) as DiscordCfg;
 }
 export const setCfg = (k: keyof DiscordCfg, channelId: string) => setState(`cfg:${k}`, { channelId });
+/** the casting calls the voice bots watch; none while discord is off for the site edition */
+export async function castingChannels(): Promise<[string, string]> {
+  if (!ready()) return ["", ""];
+  const cfg = await getCfg();
+  return [cfg.casting1, cfg.casting2];
+}
 
 
 const VIEW = 1 << 10;
@@ -97,7 +106,8 @@ const STAFF_ACCESS: Partial<Record<CfgKey, readonly Role[]>> = {
   streamers: ["streamer"],
   mappooling: ["mappooler", "playtester"],
   staffVoice: ROLES,
-  casting: ["commentator"],
+  casting1: ["commentator"],
+  casting2: ["commentator"],
 };
 
 type Chan = Awaited<ReturnType<typeof guildChannels>>[number];
@@ -206,6 +216,8 @@ async function runChannels() {
   const bot: Overwrite = { id: me.id, type: 1, allow: open };
   const staffRoles = await ensureStaffRoles(roles, me.id);
   await syncStaffChannels(cfg, chans, staffRoles, hidden, bot, open).catch(log("staff channels"));
+  // an empty picker leaves the server's own AFK setting alone
+  if (cfg.afk) await setAfkChannel(cfg.afk).catch(log("afk channel"));
   if (drawDone(phase)) await teamSections(ts, rows, roles, chans, staffRoles, hidden, bot, open);
   await runRoles();
 }
@@ -357,10 +369,8 @@ type Names = (id: string | null) => string;
 const namer = (ts: { id: string; name: string }[]): Names => (id) => (id ? (ts.find((t) => t.id === id)?.name ?? id) : "TBD");
 const STEPS = [180, 120, 60, 30, 10];
 const nameList = (field: string | null) => [...new Set(staffNames(field).map((x) => x.toLowerCase()))].sort();
+const discordIds = async (names: string[]) => [...(await discordByName(names)).values()];
 const upcoming = (m: MatchRow) => m.winner == null && m.ffSide == null && !!m.team1Id && !!m.team2Id && !!m.startsAt && m.startsAt.getTime() > Date.now();
-
-const discordIds = async (names: string[]) =>
-  names.length ? (await db.select({ id: users.discordId }).from(users).where(and(inArray(sql`lower(${users.username})`, names), isNotNull(users.discordId)))).map((r) => r.id!) : [];
 
 async function refLink(matchId: string) {
   const [d] = await db.select({ open: drafts.open }).from(drafts).where(eq(drafts.matchId, matchId)).limit(1);

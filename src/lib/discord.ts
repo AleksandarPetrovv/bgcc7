@@ -91,6 +91,9 @@ export const createChannel = (name: string, type: 0 | 2 | 4, overwrites: Overwri
   call<{ id: string }>(`/guilds/${guild()}/channels`, { method: "POST", body: JSON.stringify({ name, type, parent_id: parent, permission_overwrites: overwrites }) });
 export const editChannel = (id: string, body: { name?: string; parent_id?: string; permission_overwrites?: Overwrite[] }) =>
   call(`/channels/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+// idle members get moved there after this long (discord allows 1, 5, 15, 30 or 60 min); talking keeps a caster active
+const AFK_TIMEOUT_S = 900;
+export const setAfkChannel = (id: string) => call(`/guilds/${guild()}`, { method: "PATCH", body: JSON.stringify({ afk_channel_id: id, afk_timeout: AFK_TIMEOUT_S }) });
 export const deleteChannel = (id: string) =>
   call(`/channels/${id}`, { method: "DELETE" }).catch((e) => {
     if (!isMissing(e)) throw e;

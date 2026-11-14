@@ -16,7 +16,9 @@ export async function register() {
   if (process.env.DISCORD_BOT_TOKEN && process.env.AUTH_SECRET) {
     const tick = tickKey(process.env.AUTH_SECRET);
     const url = `http://127.0.0.1:${process.env.PORT ?? 3000}/api/discord/tick`;
-    setInterval(() => void fetch(url, { method: "POST", headers: { "x-tick": tick } }).catch(() => {}), 60_000).unref();
-    if (process.env.NODE_ENV === "production") (await import("./lib/discord-gateway")).startGateway(process.env.DISCORD_BOT_TOKEN);
+    const ping = () => void fetch(url, { method: "POST", headers: { "x-tick": tick } }).catch(() => {});
+    setInterval(ping, 60_000).unref();
+    // the first tick also logs the discord bots in (lib/discord-gateway.ts), so it runs soon after boot
+    setTimeout(ping, 10_000).unref();
   }
 }

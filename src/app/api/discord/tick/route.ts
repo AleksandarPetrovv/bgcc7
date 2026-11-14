@@ -1,7 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { tickKey } from "@/lib/boot";
 import { ensureEdition, withEdition } from "@/db";
-import { checkResults, tick } from "@/db/discord-bot";
+import { castingChannels, checkResults, tick } from "@/db/discord-bot";
+import { watchCasting } from "@/lib/discord-gateway";
 import { poolTick } from "@/db/pool-settle";
 import { globalStore } from "@/lib/global-store";
 
@@ -28,6 +29,6 @@ export async function POST(req: Request) {
   const got = Buffer.from(req.headers.get("x-tick") ?? "", "hex");
   if (!process.env.AUTH_SECRET || got.length !== 32 || !timingSafeEqual(got, key())) return new Response(null, { status: 404 });
   await ensureEdition();
-  await Promise.all([once("results", checkResults), once("discord", tick), once("pools", poolTick)]);
+  await Promise.all([once("results", checkResults), once("discord", tick), once("pools", poolTick), once("casting", async () => watchCasting(await castingChannels()))]);
   return new Response(null, { status: 204 });
 }

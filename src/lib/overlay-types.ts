@@ -30,6 +30,9 @@ export type FeedStep = { team: 1 | 2; kind: "ban" | "pick"; slot: string; winner
 /** a lobby chat line on stream, already filtered (no BanchoBot, no commands, nothing the slur filter flagged) */
 export type FeedChat = { key: string; at: number; name: string; avatar: string | null; side: 1 | 2 | null; ref: boolean; text: string };
 
+/** a commentator talking right now in the stream's casting call: discord id, display name, discord picture */
+export type FeedCaster = { id: string; name: string; avatar: string };
+
 export type FeedTurn ={ kind: "pick" | "ban"; team: 1 | 2 } | { kind: "tb" } | null;
 
 /** the draft clock under the turn on stream. `until` is server time (compare with `OverlayFeed.at`):
@@ -63,8 +66,12 @@ export type OverlayFeed = {
   live: LiveScore | null;
   /** newest last; shown in the rolls, mappool, winner scenes and between maps */
   chat?: FeedChat[];
+  /** the Twitch channel's chat, same shape (no avatar, no side); only in the soon and brb scenes */
+  twitch?: FeedChat[];
   scene: Scene;
   sceneAuto: boolean;
+  /** commentators talking right now (max 3), only while the stream's Twitch channel is live; empty/absent = show none */
+  casters?: FeedCaster[];
   /** /overlay/demo only: its scenes in play order, for the scene picker */
   demo?: Scene[];
   /** bracket scene only, once its reveal is over and the match has a box: the manual zoom toggle. `settled` = the overlay finished zooming */

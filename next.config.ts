@@ -20,7 +20,7 @@ const csp = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  serverExternalPackages: ["bancho.js"],
+  serverExternalPackages: ["bancho.js", "discord.js", "@discordjs/voice", "@snazzah/davey"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "a.ppy.sh" },

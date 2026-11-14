@@ -3,7 +3,7 @@ import { PageTitle } from "@/components/site/page-title";
 import { ActionForm, ErrorNote, Panel } from "@/components/admin/form";
 import { labelCls } from "@/components/admin/label";
 import { Dropdown } from "@/components/admin/dropdown";
-import { CFG_KEYS, CFG_VOICE, getCfg, syncPreview } from "@/db/discord-bot";
+import { CFG_CASTING, CFG_KEYS, CFG_VOICE, getCfg, syncPreview, type CfgKey } from "@/db/discord-bot";
 import { cn, cssVars } from "@/lib/utils";
 import { db } from "@/db";
 import { discordTeams } from "@/db/schema";
@@ -52,6 +52,13 @@ export default async function AdminDiscord() {
     [d.staffRoles, plan.staffRoles],
   ];
   const lead = CFG_KEYS.length + (stats?.length ?? 0);
+  const casting: readonly CfgKey[] = CFG_CASTING;
+  const picker = (k: CfgKey, i: number) => (
+    <label key={k} className={cn("in-up min-w-0", labelCls)} style={cssVars({ "--i": i })}>
+      {d.pick[k]}
+      <Dropdown name={k} defaultValue={cfg[k]} placeholder={d.none} aria-label={d.pick[k]} className="w-full" options={CFG_VOICE.includes(k) ? voice : text} />
+    </label>
+  );
 
   return (
     <>
@@ -70,12 +77,8 @@ export default async function AdminDiscord() {
           <ActionForm action={syncChannels} submit={d.sync}>
             {server && <ServerChip name={server.name} icon={server.icon} label={d.server} i={lead + 1} />}
             <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
-              {CFG_KEYS.map((k, i) => (
-                <label key={k} className={cn("in-up", labelCls)} style={cssVars({ "--i": i })}>
-                  {d.pick[k]}
-                  <Dropdown name={k} defaultValue={cfg[k]} placeholder={d.none} aria-label={d.pick[k]} className="w-full" options={CFG_VOICE.includes(k) ? voice : text} />
-                </label>
-              ))}
+              {CFG_KEYS.filter((k) => !casting.includes(k)).map((k, i) => picker(k, i))}
+              <div className="grid grid-cols-2 gap-3">{CFG_CASTING.map((k, j) => picker(k, CFG_KEYS.length - CFG_CASTING.length + j))}</div>
             </div>
             {stats && (
               <dl className="mt-3 mb-2 grid w-full grid-cols-2 gap-x-6 gap-y-3 border-b border-line pb-4 sm:grid-cols-4">

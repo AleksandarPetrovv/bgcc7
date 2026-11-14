@@ -6,6 +6,7 @@ import { sse } from "@/lib/sse";
 import { onDraft } from "@/db/drafts";
 import { onLobby } from "@/lib/bancho";
 import { onLive } from "@/lib/live-scores";
+import { onCasting } from "@/lib/casting";
 import { resolveOverlay, buildFeed } from "@/lib/overlay-feed";
 import { alertId, clear, describeMatch, failingFor, raise } from "@/lib/alerts";
 import { staffIds } from "@/db/users";
@@ -46,7 +47,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ key: str
   // live packets arrive ~10/s per streamer, only this overlay's own match should wake it
   let shown: string | null = null;
   const subscribe = (fn: () => void) => {
-    const offs = [onDraft((id) => (shown === null || id === shown) && fn()), onLobby(() => fn()), onLive((id) => (shown === null || id === shown) && fn())];
+    const offs = [onDraft((id) => (shown === null || id === shown) && fn()), onLobby(() => fn()), onLive((id) => (shown === null || id === shown) && fn()), onCasting(fn)];
     return () => offs.forEach((off) => off());
   };
 

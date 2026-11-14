@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, ilike, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db, dbOf } from "./index";
 import { lobbies, matches, refApps, userNames, users } from "./schema";
 import { getUser, type OsuUserFull } from "@/lib/osu-api";
@@ -13,6 +13,17 @@ export async function staffIds(field: string | null | undefined) {
   if (!names.length) return [];
   const rows = await db.select({ osuId: users.osuId }).from(users).where(inArray(sql`lower(${users.username})`, names));
   return rows.map((r) => r.osuId);
+}
+
+/** linked discord ids of the named users, keyed by nameKey; names without a linked account are left out */
+export async function discordByName(names: string[]) {
+  const keys = [...new Set(names.map(nameKey))];
+  if (!keys.length) return new Map<string, string>();
+  const rows = await db
+    .select({ name: users.username, id: users.discordId })
+    .from(users)
+    .where(and(inArray(sql`lower(replace(trim(${users.username}), ' ', '_'))`, keys), isNotNull(users.discordId)));
+  return new Map(rows.map((r) => [nameKey(r.name), r.id!]));
 }
 
 export async function resolveOsuUser(input: FormDataEntryValue | null) {
