@@ -73,7 +73,7 @@ export function VotePicker({ id, mine, mineNote, onDraft }: { id: number; mine: 
           <div className="min-w-0 overflow-hidden">
             <div className="flex h-10 items-center gap-3 pr-3">
               <div className="w-32 shrink-0 sm:w-52">
-                <div className="relative h-6">
+                <div className="relative h-7 -outline-offset-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--balkan-hi)]">
                   <div className="pointer-events-none flex h-full gap-[3px] px-1" aria-hidden>
                     {STEPS.map((n) => {
                       const on = draft !== null && n <= draft;
@@ -107,14 +107,14 @@ export function VotePicker({ id, mine, mineNote, onDraft }: { id: number; mine: 
                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   />
                 </div>
-                <div className="mt-0.5 flex justify-between px-1 text-[0.6rem] leading-none font-display font-bold text-ash">
+                <div className="mt-px flex justify-between px-1 text-[max(11px,0.7rem)] leading-none font-display font-bold text-ash">
                   <span>{t.admin.rateBad}</span>
                   <span>{t.admin.rateGreat}</span>
                 </div>
               </div>
               <span className={cn("heading-slam w-12 shrink-0 text-center text-2xl leading-none", draft === null ? "text-ash" : "text-paper")}>
                 {draft ?? "?"}
-                <span className="text-[0.65rem] font-display font-bold text-ash">/10</span>
+                <span className="text-[max(11px,0.7rem)] font-display font-bold text-ash">/10</span>
               </span>
             </div>
           </div>
@@ -125,7 +125,7 @@ export function VotePicker({ id, mine, mineNote, onDraft }: { id: number; mine: 
           disabled={pending}
           aria-expanded={open}
           className={cn(
-            "group relative isolate flex min-h-10 w-24 shrink-0 items-center justify-center text-xs font-display font-bold transition-[color,scale] duration-200 active:scale-[0.97] disabled:opacity-60",
+            "group relative isolate flex min-h-10 w-24 shrink-0 items-center justify-center text-[max(11px,0.75rem)] font-display max-sm:min-h-11 font-bold transition-[color,scale] duration-200 active:scale-[0.97] disabled:opacity-60",
             open ? (ready ? "text-rose-hi" : "text-paper/70 hover:text-paper") : voted ? "text-balkan-hi" : "text-rose-hi",
           )}
         >

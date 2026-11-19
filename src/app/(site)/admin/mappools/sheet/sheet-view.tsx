@@ -82,7 +82,7 @@ export function SheetView({ stageId, version, mods, order, sr, clock, children }
                   delay={0}
                   closeDelay={0}
                   render={
-                    <button type="button" aria-label={t.admin.currentSrHelp} className="absolute -top-3.5 left-0 grid size-3.5 place-items-center rounded-full border border-line text-[0.55rem] leading-none text-ash transition-colors hover:border-paper/40 hover:text-paper">
+                    <button type="button" aria-label={t.admin.currentSrHelp} className="absolute -top-[22px] left-0 grid size-[18px] place-items-center rounded-full border border-line text-[11px] leading-none text-ash transition-colors before:absolute before:-inset-[7px] before:content-[''] hover:border-paper/40 hover:text-paper">
                       ?
                     </button>
                   }

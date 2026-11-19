@@ -51,7 +51,7 @@ export function VotesPop({ label, votes, waiting, pts }: { label: string; votes:
         onFocus={show}
         onClick={() => (open ? close() : show())}
         aria-expanded={open}
-        className="num block cursor-help border-b border-dashed border-ash/60 text-[0.68rem] font-display font-bold text-ash transition-colors hover:border-paper hover:text-paper"
+        className="num relative block cursor-help border-b border-dashed border-ash/60 text-[max(11px,0.72rem)] font-display before:absolute before:-inset-x-2 before:-inset-y-2.5 before:content-[''] font-bold text-ash transition-colors hover:border-paper hover:text-paper"
       >
         {label}
       </button>
@@ -70,11 +70,11 @@ export function VotesPop({ label, votes, waiting, pts }: { label: string; votes:
             <span className={up ? "absolute inset-x-0 -bottom-3 h-3" : "absolute inset-x-0 -top-3 h-3"} aria-hidden />
             <div className="vote-pop border border-line bg-coal shadow-[5px_5px_0_0_var(--rose-deep)]">
               <div className="flex items-center justify-between gap-3 border-b border-line bg-ink/60 px-3 py-2">
-                <span className="text-[0.68rem] font-display font-bold text-ash">{t.admin.whoVoted}</span>
+                <span className="text-[max(11px,0.72rem)] font-display font-bold text-ash">{t.admin.whoVoted}</span>
                 {pts !== null && (
                   <span className="num text-sm font-display font-black text-paper">
                     {pts}
-                    <span className="text-[0.65rem] text-ash"> {t.admin.ptsUnit}</span>
+                    <span className="text-[max(11px,0.7rem)] text-ash"> {t.admin.ptsUnit}</span>
                   </span>
                 )}
               </div>
@@ -114,7 +114,7 @@ export function VotesPop({ label, votes, waiting, pts }: { label: string; votes:
                   </li>
                 ))}
                 {waiting.map((p, i) => (
-                  <li key={p.osuId} className="vote-pop-row flex items-center gap-2.5 px-3 py-2 opacity-55" style={{ "--i": votes.length + i } as React.CSSProperties}>
+                  <li key={p.osuId} className="vote-pop-row flex items-center gap-2.5 px-3 py-2 text-ash" style={{ "--i": votes.length + i } as React.CSSProperties}>
                     {p.avatar ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={p.avatar} alt="" className="size-8 shrink-0 rounded-full object-cover grayscale" />

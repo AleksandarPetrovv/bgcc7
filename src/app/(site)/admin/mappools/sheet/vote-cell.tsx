@@ -42,7 +42,7 @@ export function VoteCell({ id, viewer, mine, mineNote, canVote, own, picked, won
       {canVote &&
         !picked &&
         (own ? (
-          <span className="relative isolate flex min-h-10 w-24 shrink-0 cursor-default items-center justify-center text-xs font-display font-bold text-ash">
+          <span className="relative isolate flex min-h-10 w-24 shrink-0 cursor-default items-center justify-center text-[max(11px,0.75rem)] font-display max-sm:min-h-11 font-bold text-ash">
             <SlantBg className="border border-rose/30" />
             <span className="flex items-center gap-1.5">
               <User className="size-3.5" />
@@ -78,14 +78,14 @@ export function VoteCell({ id, viewer, mine, mineNote, canVote, own, picked, won
             ) : (
               <>
                 {pts}
-                <span className="text-[0.65rem] font-display font-bold text-paper/70"> {t.admin.ptsUnit}</span>
+                <span className="text-[max(11px,0.7rem)] font-display font-bold text-paper/70"> {t.admin.ptsUnit}</span>
               </>
             )}
           </span>
         </span>
         <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap">
           {preview ? (
-            <span className="text-[0.68rem] font-display font-bold text-ash">{t.admin.withYours}</span>
+            <span className="text-[max(11px,0.72rem)] font-display font-bold text-ash">{t.admin.withYours}</span>
           ) : (
             <VotesPop label={t.admin.votesIn(votes.length)} votes={votes} waiting={waiting} pts={pts} />
           )}
