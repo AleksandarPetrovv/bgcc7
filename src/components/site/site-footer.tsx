@@ -17,7 +17,7 @@ export function SiteFooter({ edition }: { edition: Edition }) {
         <span className="size-1 rotate-45 bg-line" aria-hidden />
         <div className="flex items-center gap-1">
           {SOCIALS.map((s) => (
-            <a key={s.label} href={s.href} aria-label={s.label} target="_blank" rel="noreferrer" className="p-2 text-ash transition-colors hover:text-paper">
+            <a key={s.label} href={s.href} aria-label={s.label} target="_blank" rel="noreferrer" className="relative p-2 text-ash transition-colors hover:text-paper max-sm:before:absolute max-sm:before:-inset-1 max-sm:before:content-['']">
               <s.icon className="size-4" />
             </a>
           ))}
