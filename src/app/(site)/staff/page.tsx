@@ -64,8 +64,8 @@ export default async function Staff() {
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-3 sm:gap-3 sm:p-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
-                  <h2 className="heading-slam truncate text-xl sm:text-2xl">
-                    <a href={osuUser(p.osuId)} target="_blank" rel="noreferrer" className="hover:text-rose-hi">
+                  <h2 className="heading-slam min-w-0 text-xl sm:text-2xl">
+                    <a href={osuUser(p.osuId)} target="_blank" rel="noreferrer" className="-my-3 block truncate py-3 hover:text-rose-hi">
                       {p.username}
                     </a>
                   </h2>
@@ -80,8 +80,8 @@ export default async function Staff() {
                     key={r}
                     style={{ "--i": i + j, "--s": "0.08s", "--d": "0.45s" } as React.CSSProperties}
                     className={cn(
-                      "in-pop px-2 py-1 text-[0.65rem] font-display font-bold leading-none",
-                      j === 0 ? "bg-rose text-white" : "border border-line text-paper/85",
+                      "in-pop px-2 py-1 text-[0.6875rem] font-display font-bold leading-none",
+                      j === 0 ? "bg-rose-fill text-white" : "border border-line text-paper/85",
                     )}
                   >
                     {r === "host" ? t.info.hostRoles[hostAt.get(p.osuId) ?? 0] : (t.admin.roles[r] ?? r)}
@@ -103,7 +103,7 @@ export default async function Staff() {
             <div className="flex-1">
               <ul className="flex flex-wrap gap-1.5">
                 {open.map((r) => (
-                  <li key={r} className="border border-balkan/60 px-2 py-1 text-[0.65rem] font-display font-bold leading-none text-balkan-hi">
+                  <li key={r} className="border border-balkan/60 px-2 py-1 text-[0.6875rem] font-display font-bold leading-none text-balkan-hi">
                     {t.admin.roles[r] ?? r}
                   </li>
                 ))}

@@ -121,7 +121,7 @@ function TopList({ t, top, teams }: { t: Dict; top: TopCost[]; teams: Team[] }) 
   const stat = (k: string, v: string, cls?: string) => (
     <span className={cn("flex-col items-end gap-1", cls ?? "flex")}>
       <span className="num pr-[0.2em] text-lg italic leading-none text-paper/80">{v}</span>
-      <span className="whitespace-nowrap text-[0.65rem] font-display font-bold text-ash">{k}</span>
+      <span className="whitespace-nowrap text-[0.6875rem] font-display font-bold text-ash">{k}</span>
     </span>
   );
   return (
@@ -150,7 +150,7 @@ function TopList({ t, top, teams }: { t: Dict; top: TopCost[]; teams: Team[] }) 
               {stat(t.home.maps, String(p.maps))}
               <span className="flex flex-col items-end gap-1">
                 <span className={cn("num pr-[0.2em] text-2xl italic leading-none", i === 0 ? "text-paper" : "text-paper/80")}>{p.cost.toFixed(2)}</span>
-                <span className="whitespace-nowrap text-[0.65rem] font-display font-bold text-ash">{t.home.matchCost}</span>
+                <span className="whitespace-nowrap text-[0.6875rem] font-display font-bold text-ash">{t.home.matchCost}</span>
               </span>
             </span>
           </li>
@@ -192,7 +192,7 @@ function PoolRow({ t, stage, split }: { t: Dict; stage: Omit<PoolStage, "pools">
               href={osuMap(m.id)}
               target="_blank"
               rel="noreferrer"
-              className="in-up group relative isolate flex h-24 flex-col justify-between overflow-hidden border border-line bg-coal p-3 transition-colors hover:border-[var(--c)] sm:h-28"
+              className="in-up group relative isolate flex h-28 flex-col justify-between overflow-hidden border border-line bg-coal p-3 transition-colors hover:border-[var(--c)] sm:h-32"
               style={{ "--d": `${1.6 + i * 0.03}s`, "--c": m.color } as React.CSSProperties}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -208,13 +208,13 @@ function PoolRow({ t, stage, split }: { t: Dict; stage: Omit<PoolStage, "pools">
                   {mod && (
                     <span className="relative isolate py-0.5 text-center">
                       <SlantBg style={{ background: mod.color }} />
-                      <span className="block font-display text-[0.65rem] font-black leading-none" style={{ color: modOn(mod.color) }}>{mod.short}</span>
+                      <span className="block font-display text-[0.6875rem] font-black leading-none" style={{ color: modOn(mod.color) }}>{mod.short}</span>
                     </span>
                   )}
                 </span>
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-sm font-display font-black leading-tight">{m.title}</span>
+                <span className="block line-clamp-2 text-sm font-display font-black leading-tight">{m.title}</span>
                 <span className="block truncate text-xs text-ash">[{m.version}]</span>
               </span>
             </a>

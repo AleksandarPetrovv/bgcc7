@@ -24,7 +24,7 @@ import { RuleDiamond } from "@/components/site/rule";
 import { isBracketStage } from "@/lib/format";
 import { outPlayerIds } from "@/lib/alive";
 
-const TONES = ["bg-rose text-white", "bg-balkan text-on-fill", "border-b border-line", "border-b border-line"];
+const TONES = ["bg-rose-deep text-white", "bg-balkan text-on-fill", "border-b border-line", "border-b border-line"];
 
 export const generateMetadata = pageMeta("stats");
 
@@ -94,11 +94,11 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         {highlights.map((h, i) => (
           <div key={h.k} className={cn("in-launch relative overflow-hidden p-5", TONES[i])} style={{ "--i": i, "--s": "0.16s", "--d": "0.2s" } as React.CSSProperties}>
             <span className="in-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0" style={{ "--d": "1.05s" } as React.CSSProperties} aria-hidden />
-            <div className="in-wipe text-[0.65rem] font-display font-bold opacity-80" style={{ "--d": "0.75s" } as React.CSSProperties}>{h.k}</div>
+            <div className="in-wipe text-[0.7rem] font-display font-bold" style={{ "--d": "0.75s" } as React.CSSProperties}>{h.k}</div>
             <CountUp to={h.n} decimals={h.dec} suffix={h.suf} delay={0.8 + i * 0.16} className="num mt-1 block text-5xl leading-none" />
             <div className="in-up mt-2 text-sm font-display font-bold" style={{ "--d": "0.95s" } as React.CSSProperties}>{h.who}</div>
             {h.map && (
-              <div className="truncate text-xs opacity-80">
+              <div className="truncate text-xs">
                 {h.map.slot} · {h.map.title}
               </div>
             )}
