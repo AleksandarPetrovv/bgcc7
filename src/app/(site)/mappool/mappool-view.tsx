@@ -117,7 +117,7 @@ export function MappoolView({ stages, initial }: { stages: Stage[]; initial?: st
                       <img src={m.cover} alt="" className="in-wipe absolute inset-0 size-full object-cover opacity-45 saturate-[1.15] [mask-image:linear-gradient(to_left,black,transparent_85%)] transition duration-500 group-hover:opacity-60 dark:opacity-25 dark:group-hover:opacity-35 [--d:0.15s]" />
                       <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/0" />
                       <div className="relative grid min-w-0 flex-1 grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-4 gap-y-3 p-3 sm:gap-x-5 sm:p-4 xl:flex xl:gap-6">
-                      <span className="in-pop heading-slam shrink-0 text-lg sm:text-2xl [--d:0.3s]" style={{ color: modHi(mc) }}>
+                      <span className="in-pop heading-slam shrink-0 text-[min(1.125rem,5vw)] sm:text-2xl [--d:0.3s]" style={{ color: modHi(mc) }}>
                         {m.slot}
                       </span>
                       <div className="flex min-w-0 flex-1 flex-col justify-center">
@@ -138,7 +138,7 @@ export function MappoolView({ stages, initial }: { stages: Stage[]; initial?: st
                       </div>
                       <MapStats map={m} />
                       </div>
-                      <div className="in-right relative flex w-14 shrink-0 flex-col sm:w-36 [clip-path:polygon(14px_0,100%_0,100%_100%,0_100%)] [--d:0.45s]">
+                      <div className="in-right relative flex w-[min(3.5rem,15vw)] shrink-0 flex-col sm:w-36 [clip-path:polygon(14px_0,100%_0,100%_100%,0_100%)] [--d:0.45s]">
                         <a
                           href={`osu://b/${m.id}`}
                           title={t.mappool.direct}
@@ -182,9 +182,10 @@ export function MappoolView({ stages, initial }: { stages: Stage[]; initial?: st
 }
 
 function MapStats({ map }: { map: Stage["pools"][number]["maps"][number] }) {
-  const stats = [["BPM", Math.round(map.bpm)], ["Length", fmtLen(map.length)], ["CS", map.cs], ["AR", map.ar], ["OD", map.od]] as const;
+  const t = useDict();
+  const stats = [[t.mappool.bpm, Math.round(map.bpm)], [t.mappool.length, fmtLen(map.length)], ["CS", map.cs], ["AR", map.ar], ["OD", map.od]] as const;
   return (
-    <dl className="num col-span-2 grid grid-cols-3 items-center gap-x-3 gap-y-2 border-t border-line pt-2.5 text-center text-paper [text-shadow:0_1px_2px_color-mix(in_srgb,var(--ink)_85%,transparent)] sm:grid-cols-6 sm:gap-x-4 xl:w-[27rem] xl:shrink-0 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0 2xl:w-[31rem]">
+    <dl className="num col-span-2 grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] items-center gap-x-3 gap-y-2 border-t border-line pt-2.5 text-center text-paper [text-shadow:0_1px_2px_color-mix(in_srgb,var(--ink)_85%,transparent)] sm:grid-cols-6 sm:gap-x-4 xl:w-[27rem] xl:shrink-0 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0 2xl:w-[31rem]">
       <div>
         <dt className="sr-only">SR</dt>
         <dd className="flex items-center justify-center gap-1 text-sm font-black text-gold-hi xl:text-lg">
@@ -193,7 +194,7 @@ function MapStats({ map }: { map: Stage["pools"][number]["maps"][number] }) {
       </div>
       {stats.map(([label, value]) => (
         <div key={label} className="flex min-w-0 flex-col gap-1">
-          <dt className="text-[0.6rem] font-bold text-paper/80 sm:text-[0.65rem]">{label}</dt>
+          <dt className="text-[0.7rem] font-bold text-paper">{label}</dt>
           <dd className="whitespace-nowrap text-xs font-black sm:text-sm xl:text-base">{value}</dd>
         </div>
       ))}
@@ -250,9 +251,9 @@ function StageStrip({ stage, info }: { stage: Stage; info: { firstTo: number; ba
                 animate={{ scaleX: 1 }}
                 transition={{ duration: 0.7, delay: 0.2 + k * 0.08, ease: EASE }}
               />
-            <span className="text-[0.65rem] font-display font-bold text-ash sm:text-xs">{c.label}</span>
+            <span className="text-[0.7rem] font-display font-bold text-ash sm:text-xs">{c.label}</span>
             <span className="heading-slam num text-3xl leading-tight sm:text-4xl">{c.val}</span>
-            {c.sub && <span className="text-[0.7rem] font-display font-bold text-paper/60 sm:text-xs">{c.sub}</span>}
+            {c.sub && <span className="text-[0.7rem] font-display font-bold text-ash sm:text-xs">{c.sub}</span>}
           </motion.div>
         ))}
       </div>
