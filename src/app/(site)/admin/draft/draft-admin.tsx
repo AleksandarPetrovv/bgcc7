@@ -7,10 +7,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Lock, Pause, Play, RotateCcw, Undo2, X } from "lucide-react";
 import { Btn, ErrorNote } from "@/components/admin/form";
 import { Dropdown } from "@/components/admin/dropdown";
-import { Popup } from "@/components/site/popup";
+import { Popup, PopupTitle } from "@/components/site/popup";
 import { useDict } from "@/components/site/lang";
 import { EASE } from "@/lib/ease";
-import type { ActionResult } from "@/lib/action-result";
+import { errorText, type ActionError, type ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
 import { SlantBg } from "@/components/site/slant";
 import { Pfp } from "@/components/site/pfp";
@@ -43,7 +43,7 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
   const [picked, setPool] = useState<string | null>(null);
   const pool = r.draft?.stage ?? (picked && pools.some((p) => p.slug === picked) ? picked : pools.some((p) => p.slug === r.stage) ? r.stage : (pools[0]?.slug ?? ""));
   const [pending, start] = useTransition();
-  const [fail, setFail] = useState(false);
+  const [fail, setFail] = useState<ActionError | "" | null>(null);
   const [ask, setAsk] = useState<{ text: string; label: React.ReactNode; go: () => void; danger?: boolean } | null>(null);
   const ready = !!r.teams[0] && !!r.teams[1];
   const open = !!r.draft?.open;
@@ -51,9 +51,9 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
     start(async () => {
       try {
         const res = await fn();
-        setFail(!res?.ok);
+        setFail(res?.ok ? null : (res?.error ?? ""));
       } catch {
-        setFail(true);
+        setFail("");
       }
     });
 
@@ -95,7 +95,7 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.7 }}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-2 py-1 text-[0.65rem] font-display font-bold",
+                  "inline-flex items-center gap-1.5 px-2 py-1 text-[max(11px,0.7rem)] font-display font-bold",
                   r.draft.open ? "bg-balkan/15 text-balkan-hi" : "bg-slate text-ash",
                 )}
               >
@@ -108,7 +108,7 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
                   <Lock className="size-3" />
                 )}
                 {t.admin.dr.state[r.draft.state] ?? r.draft.state}
-                {r.draft.steps > 0 && <span className="num opacity-70">· {r.draft.steps}</span>}
+                {r.draft.steps > 0 && <span className="num">· {r.draft.steps}</span>}
               </motion.span>
             )}
           </AnimatePresence>
@@ -116,12 +116,12 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
         <span className="num whitespace-nowrap text-xs font-display font-bold text-ash">{r.when ?? t.common.tbd}</span>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2.5 pl-5">
+      <div className="flex flex-wrap items-center gap-3 border-t border-line px-3 py-2.5 pl-5">
         {!ready ? (
           <span className="text-xs font-display font-bold text-ash">{t.admin.dr.noTeams}</span>
         ) : (
           <>
-            <span className="flex items-center gap-2 text-[0.65rem] font-display font-bold text-ash">
+            <span className="flex items-center gap-2 text-[max(11px,0.7rem)] font-display font-bold text-ash">
               {t.admin.dr.pool}
               <Dropdown
                 value={pool}
@@ -131,7 +131,7 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
                 options={pools.map((p) => ({ value: p.slug, label: p.title }))}
                 onChange={(next) => {
                   if (open && r.draft && r.draft.stage !== next) {
-                    setAsk({ text: t.admin.dr.confirmPool, label: <><RotateCcw className="size-3.5" /> {t.admin.dr.reset}</>, go: () => { setPool(next); run(() => openDraft(r.id, next)); } });
+                    setAsk({ text: t.admin.dr.confirmPool, label: <><RotateCcw className="size-3.5" /> {t.admin.dr.reset}</>, go: () => { setPool(next); run(() => openDraft(r.id, next)); }, danger: true });
                   } else setPool(next);
                 }}
               />
@@ -147,7 +147,7 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
             )}
             <AnimatePresence>
               {r.draft && (
-                <motion.span key="more" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="flex flex-wrap items-center gap-2">
+                <motion.span key="more" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="flex flex-wrap items-center gap-3">
                   <Btn type="button" tone="outline" small disabled={pending || (!r.draft.rolled && !r.draft.steps)} onClick={() => run(() => undoDraft(r.id))}>
                     <Undo2 className="size-3.5" /> {t.admin.dr.undo}
                   </Btn>
@@ -161,7 +161,7 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
                         <Pause className="size-3.5" /> {t.draft.timeout}
                       </Btn>
                     ))}
-                  <Btn type="button" tone="outline" small disabled={pending} onClick={() => setAsk({ text: t.admin.dr.confirmReset, label: <><RotateCcw className="size-3.5" /> {t.admin.dr.reset}</>, go: () => run(() => resetDraft(r.id)) })}>
+                  <Btn type="button" tone="outline" small disabled={pending} onClick={() => setAsk({ text: t.admin.dr.confirmReset, label: <><RotateCcw className="size-3.5" /> {t.admin.dr.reset}</>, go: () => run(() => resetDraft(r.id)), danger: true })}>
                     <RotateCcw className="size-3.5" /> {t.admin.dr.reset}
                   </Btn>
                   <Btn type="button" tone="danger" small disabled={pending} onClick={() => setAsk({ text: t.admin.dr.confirmEnd, label: <><X className="size-3.5" /> {t.admin.dr.end}</>, go: () => run(() => endDraft(r.id)), danger: true })}>
@@ -170,7 +170,7 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
                 </motion.span>
               )}
             </AnimatePresence>
-            {fail && !pending && <ErrorNote />}
+            {fail !== null && !pending && <ErrorNote>{errorText(t, fail || undefined)}</ErrorNote>}
             <AnimatePresence>
               {r.draft && (
                 <motion.span key="view" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="ml-auto">
@@ -178,7 +178,7 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
                     href={`/matches/${r.slug}`}
                     target="_blank"
                     rel="noopener"
-                    className="group relative isolate inline-flex min-h-9 items-center gap-1.5 px-3 text-xs font-display font-bold text-ink"
+                    className="group relative isolate inline-flex min-h-11 items-center gap-1.5 px-3 text-xs sm:min-h-9 font-display font-bold text-ink"
                   >
                     <SlantBg className="bg-paper group-hover:bg-rose-deep" />
                       {t.admin.dr.view}
@@ -194,8 +194,8 @@ function Row({ r, pools, i }: { r: DraftRow; pools: { slug: string; title: strin
       <AnimatePresence>
       {ask && (
       <Popup key="ask" onClose={() => setAsk(null)} shadow={6} className="p-5 sm:p-6">
-        <p className="pr-6 text-sm font-bold text-paper">{ask.text}</p>
-        <div className="mt-5 flex justify-end gap-2">
+        <PopupTitle className="pr-6 text-base font-display font-black leading-snug text-paper">{ask.text}</PopupTitle>
+        <div className="mt-5 flex justify-end gap-3">
           <Btn type="button" tone="outline" small onClick={() => setAsk(null)}>
             {t.draft.cancel}
           </Btn>

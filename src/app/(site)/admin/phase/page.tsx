@@ -26,7 +26,7 @@ import { WeekGuard } from "./week-guard";
 const cols = "lg:grid-cols-[1fr_auto_auto] lg:gap-3";
 const rowCls = cn("in-left grid grid-cols-1 items-center gap-2 px-3 py-2", cols);
 const pickCls = "w-full lg:w-[16rem]";
-const headCls = "text-[0.68rem] font-display font-bold text-ash";
+const headCls = "text-[max(11px,0.7rem)] font-display font-bold text-ash";
 const rowAt = (i: number, d = "0.85s") => cssVars({ "--i": i, "--s": "0.06s", "--d": d });
 // the form's own button row, last in its intro so it never shows before the rows above it
 const saveIntro = "[&>div:last-child]:animate-[k-up_0.7s_var(--ease)_1.35s_backwards] motion-reduce:[&>div:last-child]:animate-none";

@@ -101,12 +101,12 @@ export function PhasePicker({ phase }: { phase: Phase }) {
               style={cssVars({ "--i": i, "--s": "0.06s", "--d": "0.55s" })}
               className={cn(
                 "in-up group/ph relative isolate flex min-h-16 flex-col justify-center gap-0.5 px-5 py-2.5 text-left font-display font-bold outline-none transition-colors duration-200",
-                on ? "cursor-default text-paper" : "text-paper/70 hover:text-paper focus-visible:text-paper",
+                on ? "cursor-default text-paper" : "text-paper hover:text-paper focus-visible:text-paper",
               )}
             >
               <SlantBg className="-skew-x-6 border border-line transition-[border-color,background-color,box-shadow] duration-200 group-hover/ph:border-paper/40 group-focus-visible/ph:border-rose group-aria-checked/ph:border-rose group-aria-checked/ph:bg-rose/10 group-aria-checked/ph:shadow-[4px_4px_0_0_var(--rose-deep)]" />
               <TabMark id={mark} active={on} className="inset-x-4 bottom-2" />
-              <span className="flex items-center gap-2 text-[0.7rem] leading-none">
+              <span className="flex items-center gap-2 text-[max(11px,0.7rem)] leading-none">
                 <span className={cn("num transition-colors duration-200", on ? "text-rose-hi" : "text-ash")}>{i + 1}</span>
                 <span aria-hidden={!on} className={cn("text-rose-hi transition-opacity duration-300", on ? "opacity-100" : "opacity-0")}>
                   {t.admin.current}

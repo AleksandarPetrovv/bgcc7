@@ -64,7 +64,7 @@ export function DrawControls({ initial, closed }: { initial: DrawFeed; closed: R
               {t.admin.wheel.redo}
             </Btn>
           </span>
-          {error && <span className="in-up text-sm font-display font-bold text-rose-hi [--d:0s]">{error}</span>}
+          {error && <span role="alert" className="in-up text-sm font-display font-bold text-rose-hi [--d:0s]">{error}</span>}
           <a href="/draw" target="_blank" rel="noreferrer" className="in-right ml-auto inline-flex items-center gap-1.5 text-sm font-display font-bold text-ash transition-colors hover:text-paper [--i:3]">
             {t.admin.wheel.stream} <ExternalLink className="size-3.5" aria-hidden />
           </a>
@@ -80,7 +80,11 @@ export function DrawControls({ initial, closed }: { initial: DrawFeed; closed: R
           <PopupTitle className="heading-slam in-up mt-2 pr-8 text-2xl sm:text-3xl [--i:1]">{t.admin.wheel.undoTitle}</PopupTitle>
           <p className="in-up mt-2 text-sm text-ash [--i:2]">{t.admin.wheel.undoText}</p>
           <div className="in-up mt-5 flex flex-wrap gap-3 [--i:3]">
+            <Btn tone="outline" onClick={() => setWarn(false)}>
+              {t.sched.cancel}
+            </Btn>
             <Btn
+              tone="danger"
               onClick={() => {
                 setWarn(false);
                 act(undo)();
@@ -88,9 +92,6 @@ export function DrawControls({ initial, closed }: { initial: DrawFeed; closed: R
             >
               <Undo2 className="size-4" aria-hidden />
               {t.admin.wheel.undo}
-            </Btn>
-            <Btn tone="outline" onClick={() => setWarn(false)}>
-              {t.sched.cancel}
             </Btn>
           </div>
         </div>
