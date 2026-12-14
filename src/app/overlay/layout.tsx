@@ -1,3 +1,7 @@
+import { streamViewport } from "@/lib/stream-canvas";
+
+export const viewport = streamViewport;
+
 export default function OverlayLayout({ children }: { children: React.ReactNode }) {
   return (
     <>

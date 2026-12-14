@@ -1,6 +1,9 @@
 import { Backdrop } from "@/components/site/backdrop";
+import { streamViewport } from "@/lib/stream-canvas";
 
-// bare like the overlay so OBS can show it as a browser source, but responsive so viewers can open it too
+export const viewport = streamViewport;
+
+// bare like the overlay so OBS can show it as a browser source
 export default function DrawLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -8,7 +11,7 @@ export default function DrawLayout({ children }: { children: React.ReactNode }) 
       <div className="pointer-events-none fixed inset-0 -z-20 bg-ink" aria-hidden />
       <style>{"html{scrollbar-width:none}html::-webkit-scrollbar{display:none}"}</style>
       <Backdrop />
-      <main className="mx-auto w-full max-w-[120rem] flex-1 px-4 py-6 sm:px-8 sm:py-8">{children}</main>
+      <main className="mx-auto w-full max-w-[120rem] flex-1 px-8 py-8">{children}</main>
     </>
   );
 }
