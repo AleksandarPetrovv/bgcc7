@@ -101,7 +101,7 @@ function Ledger({ path, items, p, plain, locked = [] }: { path: string; items: s
           ? item.replace("%timer%", String(p.timer ?? DEFAULT_SETTINGS.banSecs)).replace("%timeout%", p.t.info.timeoutLen(p.timeout ?? DEFAULT_SETTINGS.timeoutSecs))
           : p.raw(`${path}.${i}`, item);
         return (
-          <li key={i} className="flex gap-3.5 py-2.5 text-[0.97rem] leading-relaxed text-paper/75 first:pt-0 last:pb-0">
+          <li key={i} className="flex gap-3.5 py-2.5 text-base leading-relaxed text-paper/75 first:pt-0 last:pb-0">
             <Stitch />
             <span className="min-w-0">
               <Editable path={`${path}.${i}`} raw={text} on={p.on && !lock}>
@@ -146,7 +146,7 @@ function StageTable({ p }: { p: FolkProps }) {
   const rows = stageRows(p);
   return (
     <div>
-      <div className={cn("hidden gap-4 border-b border-paper/10 pb-2.5 text-[0.65rem] font-display font-bold text-ash md:grid", COLS)}>
+      <div className={cn("hidden gap-4 border-b border-paper/10 pb-2.5 text-[0.6875rem] font-display font-bold text-ash md:grid", COLS)}>
         <Letters text={p.t.info.stageCol} d={T} />
         <Letters text={p.t.info.datesCol} d={T} />
         <Letters text="SR" d={T} />
@@ -242,7 +242,7 @@ function Flag() {
 }
 
 function Headline({ children }: { children: React.ReactNode }) {
-  return <h1 className="font-display text-[clamp(2.4rem,9vw,6rem)] font-black uppercase leading-[0.88] tracking-[-0.04em] text-paper">{children}</h1>;
+  return <h1 className="font-display text-[clamp(min(2.4rem,calc((100vw_-_6rem)/8.3)),9vw,min(6rem,6vw))] font-black uppercase leading-[0.88] tracking-[-0.04em] text-paper">{children}</h1>;
 }
 
 export function InfoFolk(p: FolkProps) {
@@ -330,7 +330,7 @@ function Facts({ p }: { p: FolkProps }) {
         const v = p.raw(`info.facts.${i}.1`, v0);
         return (
           <div key={i} className="border-b border-paper/10 py-4">
-            <dt className="flex items-center gap-2.5 text-[0.65rem] font-display font-bold text-ash">
+            <dt className="flex items-center gap-2.5 text-[0.6875rem] font-display font-bold text-ash">
               <Stitch />
               <Editable path={`info.facts.${i}.0`} raw={k} on={p.on}>
                 <Letters text={k} d={T} />

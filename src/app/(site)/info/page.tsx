@@ -26,7 +26,7 @@ type Ed = (path: string, fallback: string) => { raw: string; path: string };
 
 function List({ path, items, ed, f, on }: { path: string; items: string[]; ed: Ed; f: (s: string) => string; on: boolean }) {
   return (
-    <InView as="ul" className="ml-5 list-disc space-y-2 text-[0.97rem] leading-relaxed text-paper/75 marker:text-rose">
+    <InView as="ul" className="ml-5 list-disc space-y-2 text-base leading-relaxed text-paper/75 marker:text-rose">
       {items.map((item, i) => {
         const e = ed(`${path}.${i}`, item);
         return (
