@@ -2,20 +2,21 @@
 
 import { createContext, useActionState, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { Flash } from "./flash";
-import { Popup } from "@/components/site/popup";
+import { Popup, PopupTitle } from "@/components/site/popup";
 import { Sparkle } from "@/components/site/graphics";
 import { useDict } from "@/components/site/lang";
 import { WeekdayInput } from "@/components/site/weekday-input";
 import { errorText, type ActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
-import { SlantBg } from "@/components/site/slant";
+import { HIT_40, HIT_40_SQ, SlantBg } from "@/components/site/slant";
+import { Check, TriangleAlert } from "lucide-react";
 
 
 // [text, skewed background]: the skew lives on an absolute span so the text is never transformed (transformed text goes blurry)
 const TONES = {
-  rose: ["text-white", "bg-rose group-hover/sk:bg-rose-hi"],
+  rose: ["text-white", "bg-rose-fill group-hover/sk:bg-rose-hi"],
   balkan: ["text-on-fill hover:text-ink", "bg-balkan group-hover/sk:bg-paper"],
-  outline: ["text-paper", "border border-line group-hover/sk:border-rose"],
+  outline: ["text-paper", "border border-line-strong group-hover/sk:border-rose"],
   danger: ["text-rose-hi", "border border-rose group-hover/sk:bg-rose/10"],
 };
 
@@ -27,6 +28,7 @@ export function Btn({ tone = "rose", small, fill, className, children, ...props 
       {...props}
       className={cn(
         "group/sk relative isolate inline-flex items-center justify-center gap-1.5 font-display font-bold disabled:pointer-events-none disabled:opacity-50",
+        HIT_40,
         small ? "min-h-10 px-3.5 text-xs" : "min-h-10 px-4 text-sm",
         TONES[tone][0],
         className,
@@ -39,7 +41,7 @@ export function Btn({ tone = "rose", small, fill, className, children, ...props 
 }
 
 /** `skip`: a second answer that still submits, sent as confirm=skip (yes sends confirm=yes) */
-export type ConfirmAsk = { text: string; yes: string; no?: string; skip?: string; body?: React.ReactNode };
+export type ConfirmAsk = { text: string; yes: string; no?: string; skip?: string; body?: React.ReactNode; tone?: keyof typeof TONES };
 type Guard = (fd: FormData) => ConfirmAsk | null;
 const GuardSlot = createContext<((g: Guard) => () => void) | null>(null);
 
@@ -57,7 +59,7 @@ export function useConfirm() {
     setReq(r);
     setOpen(true);
   }, []);
-  const dialog = <Confirm open={open} text={req?.text ?? ""} yes={req?.yes ?? ""} no={req?.skip ?? req?.no} onYes={() => req?.onYes()} onNo={req?.onSkip} onClose={() => setOpen(false)}>{req?.body}</Confirm>;
+  const dialog = <Confirm open={open} text={req?.text ?? ""} yes={req?.yes ?? ""} tone={req?.tone} no={req?.skip ?? req?.no} onYes={() => req?.onYes()} onNo={req?.onSkip} onClose={() => setOpen(false)}>{req?.body}</Confirm>;
   return [ask, dialog] as const;
 }
 
@@ -100,7 +102,7 @@ export function ActionForm({ action, children, className, submit, ghost, confirm
       onSubmit={(e) => {
         if (confirmed.current) return void (confirmed.current = false);
         if (answer.current) answer.current.value = "";
-        const q = guard.current?.(new FormData(e.currentTarget)) ?? (confirm ? { text: confirm, yes: submit ?? t.admin.save } : null);
+        const q = guard.current?.(new FormData(e.currentTarget)) ?? (confirm ? { text: confirm, yes: submit ?? t.admin.save, tone } : null);
         if (!q) return;
         e.preventDefault();
         ask({ ...q, onYes: () => send("yes"), onSkip: q.skip ? () => send("skip") : undefined });
@@ -116,11 +118,12 @@ export function ActionForm({ action, children, className, submit, ghost, confirm
         {msg &&
           !pending &&
           (state?.ok ? (
-            <Flash className="text-xs font-display font-bold text-balkan-hi">{msg}</Flash>
-          ) : (
-            <span role="status" className="text-xs font-display font-bold text-rose-hi">
+            <Flash className="inline-flex items-center gap-1 text-xs font-display font-bold text-balkan-hi">
+              <Check className="size-3.5" aria-hidden />
               {msg}
-            </span>
+            </Flash>
+          ) : (
+            <ErrorNote>{msg}</ErrorNote>
           ))}
       </div>
       {dialog}
@@ -185,16 +188,17 @@ export function IconAction({
   children: React.ReactNode;
 }) {
   const [pending, start] = useTransition();
-  const [fail, setFail] = useState(false);
+  const [fail, setFail] = useState<string | null>(null);
+  const t = useDict();
   const [ask, dialog] = useConfirm();
   const run = () =>
     start(async () => {
       try {
-        setFail(false);
+        setFail(null);
         const r = await action();
-        if (r && r.ok === false) setFail(true);
+        if (r && r.ok === false) setFail(errorText(t, r.error, r.slot));
       } catch {
-        setFail(true);
+        setFail(t.admin.error);
       }
     });
   return (
@@ -204,22 +208,22 @@ export function IconAction({
         aria-label={label}
         title={label}
         disabled={pending}
-        onClick={() => (confirm ? ask({ text: confirm, yes: label, onYes: run }) : run())}
+        onClick={() => (confirm ? ask({ text: confirm, yes: label, tone: danger ? "danger" : undefined, onYes: run }) : run())}
         className={cn(
-          "group/ib relative isolate inline-flex size-10 items-center justify-center transition-[color,translate] duration-200 hover:-translate-y-0.5 disabled:opacity-50",
+          "group/ib relative isolate inline-flex size-10 items-center justify-center transition-[color,translate] duration-200 hover:-translate-y-0.5 disabled:opacity-50", HIT_40_SQ,
           danger ? "text-rose-hi hover:text-white" : "text-ash hover:text-paper",
         )}
       >
         <SlantBg
           className={cn(
             "border transition-[border-color,background-color] duration-200",
-            danger ? "border-rose/50 group-hover/ib:border-rose group-hover/ib:bg-rose" : "border-line group-hover/ib:border-paper/40 group-hover/ib:bg-slate",
+            danger ? "border-rose/50 group-hover/ib:border-rose group-hover/ib:bg-rose" : "border-line-strong group-hover/ib:border-paper/40 group-hover/ib:bg-slate",
             bare && "border-transparent",
           )}
         />
         <span className={cn(pending && "animate-pulse")}>{children}</span>
       </button>
-      {fail && !pending && <ErrorNote />}
+      {fail && !pending && <ErrorNote>{fail}</ErrorNote>}
       {dialog}
     </>
   );
@@ -228,28 +232,20 @@ export function IconAction({
 export function ErrorNote({ children }: { children?: React.ReactNode }) {
   const t = useDict();
   return (
-    <span role="status" className="in-left text-xs font-display font-bold text-rose-hi [--d:0s]">
+    <span role="alert" className="in-left inline-flex items-center gap-1 text-xs font-display font-bold text-rose-hi [--d:0s]">
+      <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
       {children ?? t.admin.error}
     </span>
   );
 }
 
-function Confirm({ open, text, yes, no, onYes, onNo, onClose, children }: { open: boolean; text: string; yes: string; no?: string; onYes: () => void; onNo?: () => void; onClose: () => void; children?: React.ReactNode }) {
+function Confirm({ open, text, yes, no, tone, onYes, onNo, onClose, children }: { open: boolean; text: string; yes: string; no?: string; tone?: keyof typeof TONES; onYes: () => void; onNo?: () => void; onClose: () => void; children?: React.ReactNode }) {
   const t = useDict();
   return (
     <Popup open={open} onClose={onClose} shadow={6} className="p-5 sm:p-6">
-      <p className="pr-8 text-base font-display font-black leading-snug text-paper">{text}</p>
+      <PopupTitle className="pr-8 text-base font-display font-black leading-snug text-paper">{text}</PopupTitle>
       {children}
       <div className="mt-5 flex flex-wrap gap-3">
-        <Btn
-          type="button"
-          onClick={() => {
-            onClose();
-            onYes();
-          }}
-        >
-          {yes}
-        </Btn>
         <Btn
           type="button"
           tone="outline"
@@ -259,6 +255,16 @@ function Confirm({ open, text, yes, no, onYes, onNo, onClose, children }: { open
           }}
         >
           {no ?? t.sched.cancel}
+        </Btn>
+        <Btn
+          type="button"
+          tone={tone}
+          onClick={() => {
+            onClose();
+            onYes();
+          }}
+        >
+          {yes}
         </Btn>
       </div>
     </Popup>

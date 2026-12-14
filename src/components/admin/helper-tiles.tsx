@@ -27,7 +27,7 @@ export function HelperTiles({ t, locale, h, referee, streamer, className }: { t:
       <div data-cascade className={tile}>
         <span data-cascade className={k}>{r.modes}</span>
         <span className="flex flex-wrap gap-2">
-          {referee && <span data-cascade className="in-pop"><span className={mode}><SlantBg className="bg-rose" />{r.referee}</span></span>}
+          {referee && <span data-cascade className="in-pop"><span className={mode}><SlantBg className="bg-rose-fill" />{r.referee}</span></span>}
           {streamer && <span data-cascade className="in-pop"><span className={mode}><SlantBg className="bg-azure" />{r.streamer}</span></span>}
           {!referee && !streamer && <span className="text-sm text-ash">{r.noModes}</span>}
         </span>
