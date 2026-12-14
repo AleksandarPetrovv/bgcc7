@@ -11,6 +11,8 @@
   --slate: #ffffff;
   --field: #ffffff;
   --line: #dccdca;
+  /* outline controls (3:1 against ink); --line stays for dividers */
+  --line-strong: #8f8185;
 
   --paper: #2b2326;
   --ash: #75666b;
@@ -21,6 +23,8 @@
   --on-fill: #2b2326;
 
   --rose: #c4577f;
+  /* rose behind white text (>= 4.5:1); dark mode keeps --rose, so it needs no override */
+  --rose-fill: #be517a;
   --rose-deep: #9a3b62;
   --rose-hi: #a8436b;
   --rose-soft: #efa3bc;
@@ -51,7 +55,7 @@
   --bronze: #cc8a4e;
   --bronze-hi: #80481a;
 
-  --mod-nm: #3f78e0;
+  --mod-nm: #3a73db;
   --mod-hd: #c08a06;
   --mod-hr: #e0303f;
   --mod-dt: #8a5cf0;
@@ -78,6 +82,7 @@
   --slate: #272028;
   --field: #221c24;
   --line: #3e3340;
+  --line-strong: #7d6f80;
 
   --paper: #f2e9ec;
   --ash: #a3949a;
