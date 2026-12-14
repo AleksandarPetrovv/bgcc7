@@ -13,11 +13,15 @@ export const ERR: Record<string, string> = {
   nosite: "Couldn't reach the site; check your internet and try again",
   unpaired: "Link your osu! account again",
 };
-export const errorText = (e: unknown) => ERR[String(e)] ?? "Couldn't complete the action; try again and check the activity log";
+export const errorText = (e: unknown) => ERR[String(e)] ?? "Couldn't complete the action; try again, or restart BGCC7 Helper if it keeps failing";
 
-type Dot = "" | "ok" | "wait" | "bad";
+export const SNOOZE = "Snooze";
+export const ALERT_LEVEL = { red: "Urgent", gold: "Warning" } as const;
+
+type Dot = "" | "ok" | "wait" | "warn" | "bad";
 export const SITE: Record<string, [string, Dot]> = { off: ["Disconnected", "bad"], connecting: ["Connecting", "wait"], online: ["Connected", "ok"] };
-export const IRC: Record<string, [string, Dot]> = { idle: ["Not connected", ""], connecting: ["Connecting", "wait"], online: ["Connected", "ok"], badpass: ["Wrong password", "bad"] };
+export const IRC: Record<string, [string, Dot]> = { idle: ["Not connected", ""], connecting: ["Connecting", "wait"], online: ["Connected", "ok"], nopass: ["Password Needed", "warn"], badpass: ["Wrong Password", "bad"] };
+export const IRC_HELP: Record<string, string> = { nopass: "Save your osu! IRC password to run lobbies", badpass: "osu! refused this IRC password. Save the right one to run lobbies" };
 export const STREAM: Record<string, [string, Dot, string]> = {
   off: ["Off", "", "Enable streaming to send live scores"],
   waiting: ["Awaiting client", "wait", "Open osu!tourney; streamers do not need IRC"],
