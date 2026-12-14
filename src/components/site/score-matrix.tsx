@@ -7,7 +7,7 @@ import { fmtNum, type QualPerf, type QualMap, type QualPlayer } from "@/lib/data
 import { useDict } from "./lang";
 import { PlayerRow } from "./player-row";
 import { osuUser } from "@/lib/links";
-import { cn } from "@/lib/utils";
+import { cn, SCROLL_FOCUS } from "@/lib/utils";
 import { MeTag, meP } from "./me";
 import { MEDAL_BG, modHi } from "@/lib/theme";
 import { MOD_COLOR } from "@/lib/mods";
@@ -63,7 +63,7 @@ export function ScoreMatrix({ qualifiers, cut }: { qualifiers: { maps: QualMap[]
         />
       </div>
 
-      <div className="overflow-x-auto border border-line" onScroll={close}>
+      <div tabIndex={0} role="region" aria-label={t.common.scoresTable} className={cn("overflow-x-auto border border-line", SCROLL_FOCUS)} onScroll={close}>
         <table className="w-full min-w-[68.75rem] border-collapse text-sm">
           <thead>
             <tr className="bg-slate text-left text-[0.7rem] font-display font-bold text-ash">
