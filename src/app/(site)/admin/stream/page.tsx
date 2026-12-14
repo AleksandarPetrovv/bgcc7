@@ -18,6 +18,7 @@ import { OverlayPreview, PanelFeedProvider } from "./overlay-preview";
 import { Cascade } from "@/components/site/cascade";
 import { localeOf } from "@/lib/i18n/locale";
 import { roundName } from "@/lib/i18n/dict";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function Stream() {
           <span data-cascade className="in-left flex min-w-0 items-center gap-2 text-lg font-display font-black">
             <span className="h-5 w-1 shrink-0 bg-crimson" aria-hidden />
             <span className="truncate">{m.team1.name}</span>
-            <span className="font-display text-[0.62rem] text-ash">VS</span>
+            <span className="font-display text-[max(11px,0.7rem)] text-ash">VS</span>
             <span className="truncate">{m.team2.name}</span>
             <span className="h-5 w-1 shrink-0 bg-azure" aria-hidden />
           </span>
@@ -58,7 +59,8 @@ export default async function Stream() {
         <div data-cascade className="in-up">
           <SceneButtons id={m.id} initial={m.scene} />
         </div>
-        <div data-cascade className="in-up">
+        <div data-cascade className={cn("in-up", labelCls)}>
+          {s.overlay}
           <CopyLink url={overlayUrl(m.slug)} />
         </div>
         <div data-cascade className="in-up">

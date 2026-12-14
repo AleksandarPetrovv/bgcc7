@@ -36,7 +36,7 @@ export default async function Overlay() {
           <div className="grid gap-4">
             <CopyLink url={url} />
             <p className="text-sm font-display font-bold text-paper/90">{following ? o.following(`${matchLabel(getFormat(), t, following.id)}: ${following.team1.name} vs ${following.team2.name}`) : o.followingNone}</p>
-            <a href="/overlay/demo" target="_blank" rel="noopener noreferrer" className="group relative isolate inline-flex w-fit items-center gap-2 px-4 py-2 text-sm font-display font-bold text-paper">
+            <a href="/overlay/demo" target="_blank" rel="noopener noreferrer" className="group relative isolate inline-flex min-h-10 w-fit items-center gap-2 px-4 py-2 text-sm font-display font-bold text-paper">
               <SlantBg className="border border-line group-hover:border-rose" /><ExternalLink className="size-4" />{o.test}
             </a>
           </div>
