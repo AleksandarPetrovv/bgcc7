@@ -31,6 +31,10 @@ export const schedule = {
     cantPlay: (names: string, _n: number) => `${names} can't play`,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- bg needs the count, en does not
     cantPlayOn: (when: string, _n: number) => `can't play on ${when}`,
+    hours: "Hours",
+    minutes: "Minutes",
+    up: "Up",
+    down: "Down",
     availHint: "Mark the hours you can't play",
     availView: "Hours each player can't play",
     availState: { saving: "Saving…", saved: "Saved!", error: "Couldn't save. Try again." },
