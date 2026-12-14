@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Alerts, validAlerts, type Alert } from "./alerts";
-import { errorText, IRC, SITE, STREAM } from "./text";
+import { errorText, IRC, IRC_HELP, SITE, STREAM } from "./text";
 
 type Status = {
   linked: boolean;
@@ -51,15 +51,15 @@ function Btn({ kind = "outline", size, className, children, ...rest }: React.But
 
 function Toggle({ on, className, children, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { on: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={on} className={cn("inline-flex items-center gap-2.5 whitespace-nowrap font-display text-[11px] font-bold", on ? "on text-paper" : "text-ash", className)} {...rest}>
+    <button type="button" role="switch" aria-checked={on} className={cn("inline-flex min-h-7 items-center gap-2.5 whitespace-nowrap font-display text-[11px] font-bold", on ? "on text-paper" : "text-ash", className)} {...rest}>
       <span className="toggle-sw" aria-hidden="true" />
       {children}
     </button>
   );
 }
 
-const Err = ({ text, id }: { text: string; id?: string }) => (text ? <div id={id} role="alert" className="min-h-[18px] text-[12.5px] font-extrabold text-rose-hi">{text}</div> : null);
-const Help = ({ text, role }: { text: string; role?: string }) => (text ? <p role={role} className="text-[12.5px] leading-normal text-ash">{text}</p> : null);
+const Err = ({ text, id }: { text: string; id?: string }) => (text ? <div id={id} role="alert" className="min-h-[18px] text-[13px] font-extrabold text-rose-hi">{text}</div> : null);
+const Help = ({ text, role }: { text: string; role?: string }) => (text ? <p role={role} className="text-[13px] leading-normal text-ash">{text}</p> : null);
 const Chip = ({ text }: { text: string }) => (
   <span className="slant px-2 py-[3px] font-display text-xs font-black [--sl-bg:var(--slate)] [--sl-shadow:inset_3px_0_0_var(--rose)]">{text}</span>
 );
@@ -70,25 +70,7 @@ const Stat = ({ k, children }: { k: string; children: React.ReactNode }) => (
   </div>
 );
 const rule = "border-b border-line pb-4";
-function Seg({ on, label, disabled, onPick }: { on: boolean; label: string; disabled?: boolean; onPick: (on: boolean) => void }) {
-  return (
-    <div className={cn("slant flex h-8 shrink-0 font-display text-[11px] font-black [--sl-line:var(--line)]", disabled && "opacity-60")} role="group" aria-label={label}>
-      {[false, true].map((v) => (
-        <button
-          key={String(v)}
-          type="button"
-          aria-pressed={on === v}
-          disabled={disabled}
-          onClick={() => on !== v && onPick(v)}
-          className={cn("slant px-3 transition-colors", on === v ? (v ? "text-ink [--sl-bg:var(--balkan)]" : "text-ink [--sl-bg:var(--paper)]") : "text-ash hover:text-paper")}
-        >
-          {v ? "On" : "Off"}
-        </button>
-      ))}
-    </div>
-  );
-}
-const LOG_DOT: Record<string, string> = { ok: "bg-balkan", warn: "bg-gold", err: "bg-rose", cmd: "bg-paper" };
+const LOG_MARK: Record<string, [string, string, string]> = { ok: ["✓", "text-balkan", "Success"], warn: ["!", "text-gold", "Warning"], err: ["×", "text-rose", "Error"], cmd: [">", "text-paper", "Command"] };
 
 function Tabs({ tabs, current, onPick }: { tabs: readonly Tab[]; current?: Tab; onPick: (t: Tab) => void }) {
   const refs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
@@ -101,8 +83,16 @@ function Tabs({ tabs, current, onPick }: { tabs: readonly Tab[]; current?: Tab; 
     measure();
     document.fonts?.ready.then(measure);
   }, [current, tabs]);
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const i = Math.max(0, tabs.findIndex((t) => t === current));
+    const next = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    refs.current[tabs[next]]?.focus();
+    onPick(tabs[next]);
+  };
   return (
-    <div role="tablist" className="relative flex gap-x-6">
+    <div role="tablist" aria-label="Role" onKeyDown={onKeyDown} className="relative flex gap-x-6">
       {tabs.map((t) => (
         <button
           key={t}
@@ -111,7 +101,10 @@ function Tabs({ tabs, current, onPick }: { tabs: readonly Tab[]; current?: Tab; 
           }}
           type="button"
           role="tab"
+          id={`tab-${t}`}
           aria-selected={current === t}
+          aria-controls={`panel-${t}`}
+          tabIndex={current === t ? 0 : -1}
           onClick={() => onPick(t)}
           className={cn("pb-2 font-display text-sm font-black transition-colors duration-300", current === t ? "text-paper" : "text-ash hover:text-paper/80")}
         >
@@ -147,10 +140,22 @@ function useSettledSite(site: string) {
   return shown;
 }
 
-function QuitConfirm({ open, onCancel, onQuit }: { open: boolean; onCancel: () => void; onQuit: () => void }) {
+function Confirm({ open, id, title, action, error, onCancel, onConfirm }: { open: boolean; id: string; title: string; action: string; error?: string; onCancel: () => void; onConfirm: () => Promise<void> }) {
   const [mounted, setMounted] = useState(false);
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
+  const dialog = useRef<HTMLDivElement>(null);
+  const prev = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (open) prev.current = document.activeElement as HTMLElement | null;
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    return () => prev.current?.focus();
+  }, [open]);
+  useEffect(() => {
+    if (mounted && open) dialog.current?.focus();
+  }, [mounted, open]);
   useEffect(() => {
     if (open) {
       setMounted(true);
@@ -175,24 +180,31 @@ function QuitConfirm({ open, onCancel, onQuit }: { open: boolean; onCancel: () =
       onMouseDown={(e) => e.target === e.currentTarget && onCancel()}
     >
       <div
+        ref={dialog}
+        tabIndex={-1}
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="quit-title"
-        className={cn("w-full max-w-[340px] border-2 border-line bg-coal p-[18px] shadow-[6px_6px_0_var(--rose-deep)] transition-[translate] duration-200", shown ? "translate-y-0" : "translate-y-2")}
+        aria-labelledby={`${id}-title`}
+        className={cn("w-full max-w-[340px] border-2 border-line bg-coal p-[18px] shadow-[6px_6px_0_var(--rose-deep)] outline-0 transition-[translate] duration-200", shown ? "translate-y-0" : "translate-y-2")}
       >
-        <h2 id="quit-title" className="text-balance font-display text-base font-black leading-[1.35]">You're in a match. Quit BGCC7 Helper?</h2>
+        <h2 id={`${id}-title`} className="text-balance font-display text-base font-black leading-[1.35]">{title}</h2>
+        <Err text={error ?? ""} />
         <div className="mt-4 flex flex-wrap justify-end gap-2.5 px-[3px] pb-[3px]">
-          <Btn size="sm" autoFocus onClick={onCancel}>Cancel</Btn>
+          <Btn size="sm" onClick={onCancel}>Cancel</Btn>
           <Btn
             kind="rose"
             size="sm"
             disabled={busy}
-            onClick={() => {
+            onClick={async () => {
               setBusy(true);
-              onQuit();
+              try {
+                await onConfirm();
+              } finally {
+                setBusy(false);
+              }
             }}
           >
-            Quit
+            {action}
           </Btn>
         </div>
       </div>
@@ -203,6 +215,8 @@ function QuitConfirm({ open, onCancel, onQuit }: { open: boolean; onCancel: () =
 export function App() {
   const [status, setStatus] = useState<Status | null>(null);
   const [confirmQuit, setConfirmQuit] = useState(false);
+  const [quitErr, setQuitErr] = useState("");
+  const [confirmUnlink, setConfirmUnlink] = useState(false);
   const [screen, setScreen] = useState<Screen>("s-login");
   const [visits, setVisits] = useState(0);
   const [word, setWord] = useState("····");
@@ -322,6 +336,7 @@ export function App() {
   const site = useSettledSite(s?.site ?? "off");
   const [siteText, siteDot] = SITE[site] ?? SITE.off;
   const [ircText, ircDot] = s?.irc === "idle" && site === "online" ? (["Ready", "ok"] as const) : (IRC[s?.irc ?? "idle"] ?? IRC.idle);
+  const needPass = s?.irc === "nopass" || s?.irc === "badpass";
   const [streamText, streamDot, streamNote] = STREAM[s?.stream_state ?? ""] ?? ["Status unavailable", "bad", "Check the activity log"];
   const avatar = s?.id ? `https://a.ppy.sh/${s.id}` : "";
   const [avatarFor, setAvatarFor] = useState("");
@@ -329,6 +344,8 @@ export function App() {
     setAvatarFor(avatar);
     setAvatarOk(false);
   }
+
+  const panel = (t: Tab) => ({ id: `panel-${t}`, role: "tabpanel", tabIndex: 0, "aria-labelledby": tabs.length > 1 ? `tab-${t}` : undefined });
 
   const pickTab = (t: Tab) => {
     setTab(t);
@@ -357,9 +374,10 @@ export function App() {
     if (busy["save-pass"] || !s?.linked || !s.roles_ready || !s.can_ref) return;
     setPassNote("");
     if (!pass.trim()) return fail("pass", "Enter your IRC password");
-    const value = pass;
-    setPass("");
-    if (await action("save-pass", "save_irc_password", { pass: value }, "pass")) setPassNote("IRC password saved. osu! IRC connects when a lobby opens.");
+    if (await action("save-pass", "save_irc_password", { pass }, "pass")) {
+      setPass("");
+      setPassNote("IRC password saved. osu! IRC connects when a lobby opens.");
+    }
   };
 
   const link = async () => {
@@ -394,7 +412,7 @@ export function App() {
   };
 
   const screenCls = (id: Screen) =>
-    cn("screen thin-scroll absolute inset-0 flex flex-col gap-4 overflow-y-auto p-[22px] *:shrink-0", screen === id && "on", screen !== id && ORDER.indexOf(id) < ORDER.indexOf(screen) && "off-left");
+    cn("screen thin-scroll absolute inset-0 flex flex-col gap-4 overflow-y-auto p-[22px] pb-[calc(22px+var(--alerts-h,0px))] *:shrink-0", screen === id && "on", screen !== id && ORDER.indexOf(id) < ORDER.indexOf(screen) && "off-left");
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const setTheme = (on: boolean) => {
     document.documentElement.classList.toggle("dark", on);
@@ -405,7 +423,7 @@ export function App() {
 
   return (
     <>
-      <div className="flex h-full flex-col border border-line">
+      <div className="flex h-full flex-col border border-line" inert={confirmQuit || confirmUnlink}>
         <header className="flex h-[34px] shrink-0 items-center gap-2.5 border-b border-line bg-coal pl-3" data-tauri-drag-region>
           <svg className="size-3.5" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="var(--paper)" strokeWidth="2.6" />
@@ -467,7 +485,7 @@ export function App() {
         <main className="relative min-h-0 flex-1">
           <section key={screenKey("s-login")} className={screenCls("s-login")} inert={screen !== "s-login"}>
             <div className="heading in" style={stagger(0)}>Link your account</div>
-            <p className="in text-[12.5px] leading-normal text-ash" style={stagger(1)}>Log in with osu! on the site and this PC links to your account.</p>
+            <p className="in text-[13px] leading-normal text-ash" style={stagger(1)}>Log in with osu! on the site and this PC links to your account.</p>
             <Err text={err.login} />
             <div className="in flex flex-wrap items-center gap-3" style={stagger(4)}>
               <Btn kind="rose" size="big" disabled={busy.go} onClick={link}>
@@ -526,39 +544,39 @@ export function App() {
             )}
 
             {s && current === "ref" && (
-              <section className="flex min-w-0 flex-col pt-1">
+              <section {...panel("ref")} className="flex min-w-0 flex-col pt-1">
                 <div className="in grid grid-cols-3 gap-3 pb-4" style={stagger(0)}>
                   <Stat k="osu! IRC">
                     <Value dot={ircDot} text={s.irc === "online" && s.lobbies.length ? "In lobby" : ircText} />
                   </Stat>
                   <Stat k="Lobbies">
                     <div className="flex flex-wrap gap-1.5">
-                      {s.lobbies.length ? s.lobbies.map((l) => <Chip key={l} text={l.replace("#mp_", "#")} />) : <span className="font-display text-[12.5px] font-bold text-ash">No lobbies</span>}
+                      {s.lobbies.length ? s.lobbies.map((l) => <Chip key={l} text={l.replace("#mp_", "#")} />) : <span className="font-display text-[13px] font-bold text-ash">No lobbies</span>}
                     </div>
                   </Stat>
                   <Stat k="Commands sent">
                     <span className="num text-[30px] leading-[0.9]">{s.sent}</span>
                   </Stat>
                 </div>
-                <div className={cn("collapse-y", s.irc !== "badpass" && "shut")} inert={s.irc !== "badpass"}>
+                <div className={cn("collapse-y", !needPass && "shut")} inert={!needPass}>
                 <div>
                 <form className="flex min-w-0 flex-col gap-3 border-t border-line pb-2 pt-4" onSubmit={savePass}>
                   <div className="in" style={stagger(1)}>
-                    <Help text="Save your IRC password to run lobbies from the site." />
+                    <Help text={IRC_HELP[s.irc] ?? IRC_HELP.nopass} />
                   </div>
-                  <label style={stagger(2)} className="in flex flex-col gap-[7px] font-display text-[10.5px] font-bold text-ash transition-colors focus-within:text-paper">
-                    IRC password
+                  <div style={stagger(2)} className="in flex flex-col gap-[7px] font-display text-[11px] font-bold text-ash transition-colors focus-within:text-paper">
+                    <span id="pass-label">IRC password</span>
                     <span className="field">
-                      <input type="password" autoComplete="off" value={pass} onChange={(e) => setPass(e.target.value)} className="w-full select-text border-0 bg-transparent px-3.5 font-display text-sm font-semibold text-paper outline-0" />
+                      <input type="password" autoComplete="off" aria-labelledby="pass-label" aria-invalid={!!err.pass} aria-describedby={err.pass ? "err-pass" : undefined} value={pass} onChange={(e) => setPass(e.target.value)} className="w-full select-text border-0 bg-transparent px-3.5 font-display text-sm font-semibold text-paper outline-0" />
                     </span>
-                  </label>
+                  </div>
+                  <Err text={err.pass} id="err-pass" />
                   <div className="in flex flex-wrap items-center gap-3" style={stagger(3)}>
                     <Btn size="sm" type="submit" disabled={busy["save-pass"]}>Save IRC password</Btn>
-                    <button type="button" disabled={busy["linked-getirc"]} onClick={() => action("linked-getirc", "open", { what: "irc" }, "pass")} className="self-center font-display text-[11.5px] font-bold text-ash underline decoration-line underline-offset-[3px] transition-colors hover:text-rose-hi hover:decoration-rose-hi">
+                    <button type="button" disabled={busy["linked-getirc"]} onClick={() => action("linked-getirc", "open", { what: "irc" }, "pass")} className="inline-flex min-h-7 items-center self-center font-display text-xs font-bold text-ash underline decoration-line underline-offset-[3px] transition-colors hover:text-rose-hi hover:decoration-rose-hi">
                       Get your IRC password
                     </button>
                   </div>
-                  <Err text={err.pass} />
                 </form>
                 </div>
                 </div>
@@ -571,13 +589,13 @@ export function App() {
             )}
 
             {s && current === "stream" && (
-              <section className="flex min-w-0 flex-col gap-3 pt-1">
+              <section {...panel("stream")} className="flex min-w-0 flex-col gap-3 pt-1">
                 <div className="in flex items-center gap-3" style={stagger(0)}>
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                     <Value dot={streamDot} text={streamText} />
                     <Help text={streamNote} />
                   </div>
-                  <Seg label="Streaming" on={s.streaming === true} disabled={streamBusy} onPick={() => toggleStream()} />
+                  <Toggle on={s.streaming === true} disabled={streamBusy} onClick={toggleStream}>Streaming</Toggle>
                 </div>
                 <dl className="flex flex-col gap-2 text-xs">
                   {[
@@ -597,31 +615,61 @@ export function App() {
             <div className="sec in mt-3" style={stagger(5)}>Activity</div>
             <ul className="thin-scroll flex max-h-[180px] min-h-[70px] flex-col gap-0.5 overflow-y-auto">
               {logs.map((e, i) => (
-                <li key={`${e.at}-${i}-${e.text}`} className="anim-left flex items-center gap-2.5 py-1 text-[12.5px]">
-                  {/* margin: the rotated square pokes out of its box and the scroll list clips it */}
-                  <i aria-hidden="true" className={cn("ml-[3px] size-[7px] shrink-0 rotate-45", LOG_DOT[e.kind] ?? "bg-line")} />
+                <li key={`${e.at}-${i}-${e.text}`} className="anim-left flex items-start gap-2.5 py-1 text-[13px]">
+                  <span role="img" aria-label={(LOG_MARK[e.kind] ?? [])[2] ?? "Info"} className={cn("w-3 shrink-0 text-center font-display text-[11px] font-black leading-none", (LOG_MARK[e.kind] ?? [])[1] ?? "text-ash")}>{(LOG_MARK[e.kind] ?? [])[0] ?? "•"}</span>
                   <span className="num shrink-0 text-ash">{hhmm(e.at)}</span>
-                  <span title={sentence(e.text)} className={cn("min-w-0 select-text truncate", e.kind === "cmd" ? "font-extrabold" : "font-semibold")}>
+                  <span className={cn("min-w-0 select-text whitespace-normal [overflow-wrap:anywhere]",e.kind === "cmd" ? "font-extrabold" : "font-semibold")}>
                     {sentence(e.text)}
                   </span>
                 </li>
               ))}
             </ul>
+            <Err text={err.run} />
             <div className="in mt-auto flex flex-wrap items-center gap-3 pt-1.5" style={stagger(6)}>
               <Toggle on={auto} disabled={busy.auto} onClick={() => syncAuto(!auto)}>
                 Start with Windows
               </Toggle>
               <span className="flex-1" />
               <Btn size="sm" disabled={busy.site} onClick={() => action("site", "open", { what: "site" })}>Open BGCC</Btn>
-              <Btn size="sm" disabled={busy.unlink} onClick={unlink}>{unlinkBusy ? "Unlinking…" : "Log out"}</Btn>
+              <Btn size="sm" disabled={busy.unlink || unlinkBusy} onClick={() => setConfirmUnlink(true)}>{unlinkBusy ? "Unlinking…" : "Unlink"}</Btn>
             </div>
-            <Err text={err.run} />
           </section>
         </main>
       </div>
 
-      <Alerts alerts={alerts} />
-      <QuitConfirm open={confirmQuit} onCancel={() => setConfirmQuit(false)} onQuit={() => invoke("quit_app").catch(() => setConfirmQuit(false))} />
+      <div inert={confirmQuit || confirmUnlink}>
+        <Alerts alerts={alerts} />
+      </div>
+      <Confirm
+        open={confirmQuit}
+        id="quit"
+        title={s?.lobbies.length ? "You're in a match. Quit BGCC7 Helper?" : "Quit While Streaming? Scores stop reaching the site."}
+        action="Quit"
+        error={quitErr}
+        onCancel={() => {
+          setConfirmQuit(false);
+          setQuitErr("");
+        }}
+        onConfirm={async () => {
+          setQuitErr("");
+          try {
+            await invoke("quit_app");
+          } catch {
+            setQuitErr("Couldn't quit. Try again, or end BGCC7 Helper in Task Manager.");
+          }
+        }}
+      />
+      <Confirm
+        open={confirmUnlink}
+        id="unlink"
+        title="Unlink this account? The saved IRC password is deleted from this PC."
+        action="Unlink"
+        onCancel={() => setConfirmUnlink(false)}
+        onConfirm={async () => {
+          setConfirmUnlink(false);
+          await unlink();
+        }}
+      />
     </>
   );
 }
