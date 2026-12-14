@@ -66,7 +66,7 @@ export function TeamBell({ feed }: { feed: BellFeed | null }) {
     <>
       {!!feed && count > 0 && (
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger aria-label={r.bell} title={r.bell} className="in-pop relative flex size-9 items-center justify-center text-paper transition-colors hover:text-rose-hi" style={d(0.3)}>
+          <SheetTrigger aria-label={r.bell} title={r.bell} className="in-pop relative flex size-9 items-center justify-center max-sm:before:absolute max-sm:before:-inset-1 max-sm:before:content-[''] text-paper transition-colors hover:text-rose-hi" style={d(0.3)}>
             <Bell className="size-5" />
             <span className="absolute right-1.5 top-1.5 size-2 animate-pulse rounded-full bg-rose shadow-[0_0_0_2px_var(--ink)]" aria-hidden />
           </SheetTrigger>
