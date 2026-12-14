@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { flashSignedUp } from "./flash";
-import { Check } from "lucide-react";
+import { AlertCircle, Check, Loader2 } from "lucide-react";
 import { SlantButton } from "./slant";
 import { useDict } from "./lang";
 import { login } from "@/actions/auth";
@@ -71,7 +71,11 @@ export function RegisterForm({ user, status, state, opensAt }: Props) {
         {!status && state !== "open" && (
           <p className="text-sm font-bold text-paper/80">{state === "soon" ? t.register.soonText(opensAt) : t.register.closedText}</p>
         )}
-        {error && <p className="text-sm font-bold text-rose-hi">{error}</p>}
+        {error && (
+          <p role="alert" className="flex items-start gap-2 text-sm font-bold text-rose-hi">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
+          </p>
+        )}
 
         {(!user || state === "open") && (
           <div className={cn("flex flex-wrap gap-3 border-t border-line pt-5", pending && "pointer-events-none opacity-60")}>
@@ -81,11 +85,11 @@ export function RegisterForm({ user, status, state, opensAt }: Props) {
               </SlantButton>
             ) : status === "denied" ? null : status ? (
               <SlantButton tone="outline" onClick={() => run(withdraw)}>
-                {pending ? "…" : t.register.withdraw}
+                {pending && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />} {t.register.withdraw}
               </SlantButton>
             ) : (
               <SlantButton tone="balkan" onClick={() => run(signUp)}>
-                {pending ? "…" : t.register.signUp}
+                {pending && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />} {t.register.signUp}
               </SlantButton>
             )}
           </div>
