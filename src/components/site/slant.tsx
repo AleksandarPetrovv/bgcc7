@@ -7,6 +7,13 @@ export function SlantBg({ className, style }: { className?: string; style?: Reac
   return <span aria-hidden style={style} className={cn("pointer-events-none absolute inset-0 -z-10 -skew-x-12", className)} />;
 }
 
+/** invisible phone hit area (44px) around a slanted control without changing its look; parent needs `relative`. y = grow top and bottom only */
+export const HIT_36 = "max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:-inset-y-1";
+export const HIT_32 = "max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:-inset-y-1.5";
+export const HIT_32_SQ = "max-sm:before:absolute max-sm:before:-inset-1.5";
+export const HIT_40 = "max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:-inset-y-0.5";
+export const HIT_40_SQ = "max-sm:before:absolute max-sm:before:-inset-0.5";
+
 export function SlantButton({
   children,
   tone = "rose",
@@ -29,12 +36,12 @@ export function SlantButton({
   fill?: string;
 }) {
   const [text, bg] = {
-    rose: ["text-white", "bg-rose group-hover/sk:bg-rose-hi"],
+    rose: ["text-white", "bg-rose-fill group-hover/sk:bg-rose-hi"],
     balkan: ["text-on-fill hover:text-ink", "bg-balkan group-hover/sk:bg-paper"],
     paper: ["text-ink", "bg-paper group-hover/sk:bg-rose-deep"],
-    outline: ["text-paper", "border border-line group-hover/sk:border-rose"],
+    outline: ["text-paper", "border border-line-strong group-hover/sk:border-rose"],
   }[tone];
-  const cls = cn("group/sk relative isolate inline-flex items-center gap-2 px-4 py-2 text-sm font-display font-bold", text, className);
+  const cls = cn("group/sk relative isolate inline-flex items-center gap-2 px-4 py-2 text-sm font-display font-bold", HIT_36, text, className);
   const inner = (
     <>
       <SlantBg className={cn(bg, fill)} />
