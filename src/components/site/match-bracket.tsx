@@ -8,7 +8,7 @@ import { TWITCH_URL } from "@/lib/links";
 import { useFormat, useTournament } from "./tournament";
 import { useDict, useLang } from "./lang";
 import { MatchDialog } from "./match-dialog";
-import { cn, cssVars } from "@/lib/utils";
+import { cn, cssVars, SCROLL_FOCUS, scrollBehavior } from "@/lib/utils";
 import { MeTag, meT } from "./me";
 import { fitBox, useFit } from "./use-fit";
 import { useBracketOptions, useResultsEye } from "./overlay-context";
@@ -67,14 +67,14 @@ function Line({ m, slot, live, slim, moved, quiet, out }: { m: Match; slot: 1 | 
   // the side that gave the match up shows its tag where the score would be, also before the opponent is known
   const tag = !live && m.walkover?.side === slot ? OUT_TAG[m.walkover.kind] : null;
   return (
-    <div {...meT(team.id)} className={cn("relative flex min-h-0 flex-1 items-center gap-1.5 pl-2 pr-2.5 transition-[opacity,background-color] duration-700", won && "bg-[color-mix(in_oklab,var(--balkan)_14%,var(--coal))]", leads && "bg-rose/10", lost && "opacity-45")}>
+    <div {...meT(team.id)} className={cn("relative flex min-h-0 flex-1 items-center gap-1.5 pl-2 pr-2.5 transition-[opacity,background-color] duration-700", won && "bg-[color-mix(in_oklab,var(--balkan)_14%,var(--coal))]", leads && "bg-rose/10")}>
       {/* knocked out: a red flash as the line fades */}
       {out && <motion.span className="pointer-events-none absolute inset-0 bg-rose/35" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 1.4, delay: 0.2 }} aria-hidden />}
       {(won || leads) && <span className={cn("absolute inset-y-1 left-0 w-0.5", won ? "bg-balkan" : "bg-rose/60")} aria-hidden />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {!slim && <img src={team.image} alt="" className={cn("size-4 shrink-0 rounded-full object-cover", moved ? "outline-1 outline-gold" : "in-pop")} style={cssVars({ "--d": "0.45s" })} />}
+      {!slim && <img src={team.image} alt="" className={cn("size-4 shrink-0 rounded-full object-cover transition-[opacity,filter] duration-700", moved ? "outline-1 outline-gold" : "in-pop", lost && "opacity-45 grayscale")} style={cssVars({ "--d": "0.45s" })} />}
       {/* bold and black are stacked and crossfade: the font only has fixed weights, so the weight itself can't animate */}
-      <span title={team.name} className={cn("grid min-w-0 flex-1 text-[12.8px] font-display transition-colors duration-700", moved ? "text-gold-hi" : "in-wipe", team.out ? OUT_TEXT : cn(won && "text-paper", leads && "text-rose-hi"))} style={cssVars({ "--d": "0.5s" })}>
+      <span title={team.name} className={cn("grid min-w-0 flex-1 text-[12.8px] font-display transition-colors duration-700", moved ? "text-gold-hi" : "in-wipe", team.out ? OUT_TEXT : cn(won && "text-paper", leads && "text-rose-hi", lost && "text-ash"))} style={cssVars({ "--d": "0.5s" })}>
         <span className={cn("min-w-0 truncate font-bold transition-opacity duration-700 [grid-area:1/1]", (won || leads) && "opacity-0")}>{team.name}</span>
         <span className={cn("min-w-0 truncate font-black transition-opacity duration-700 [grid-area:1/1]", !(won || leads) && "opacity-0")} aria-hidden>
           {team.name}
@@ -82,7 +82,7 @@ function Line({ m, slot, live, slim, moved, quiet, out }: { m: Match; slot: 1 | 
       </span>
       <MeTag t={team.id} className="me-tag-plain me-tag-px -mx-1" />
       {(tag || score !== null) && (
-        <span className={cn("num ml-2 shrink-0 text-right text-base leading-none transition-colors duration-700", !moved && "in-fade", tag ? cn(OUT_TEXT, "opacity-80") : won ? "text-balkan-hi" : leads || tie ? "text-rose-hi" : "text-paper/80")} style={cssVars({ "--d": play ? "0s" : "0.65s" })}>
+        <span className={cn("num ml-2 shrink-0 text-right text-base leading-none transition-colors duration-700", !moved && "in-fade", tag ? cn(OUT_TEXT, "opacity-80") : won ? "text-balkan-hi" : leads || tie ? "text-rose-hi" : lost ? "text-ash" : "text-paper/80")} style={cssVars({ "--d": play ? "0s" : "0.65s" })}>
           {tag ?? score}
         </span>
       )}
@@ -121,7 +121,7 @@ function Box({ id, m, live, slim, moved = [], quiet, out, className, style, onEn
 function LiveDot() {
   const t = useDict();
   return (
-    <a href={TWITCH_URL} target="_blank" rel="noreferrer" title={t.common.live} aria-label={t.common.live} className="relative flex size-6 items-center justify-center">
+    <a href={TWITCH_URL} target="_blank" rel="noreferrer" title={t.common.live} aria-label={t.common.live} className="relative flex size-6 items-center justify-center before:absolute before:-inset-2.5">
       <span className="absolute size-2.5 animate-ping rounded-full bg-rose/60" aria-hidden />
       <span className="relative size-2 animate-pulse rounded-full bg-rose" aria-hidden />
     </a>
@@ -233,7 +233,7 @@ export function MatchBracket({ live = {} }: { live?: Record<string, [number, num
     const head = 72;
     const room = window.innerHeight - head;
     const y = y1 - y0 <= room ? base + (y0 + y1) / 2 - head - room / 2 : base + y0 - head - 8;
-    window.scrollTo({ top: Math.max(0, y), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    window.scrollTo({ top: Math.max(0, y), behavior: scrollBehavior() });
   };
 
   const linked = new Set<string>();
@@ -303,7 +303,7 @@ export function MatchBracket({ live = {} }: { live?: Record<string, [number, num
 
   return (
     <div className="relative">
-    <div ref={box} onScroll={onScroll} className="snap-x snap-mandatory overflow-x-auto overflow-y-hidden pb-4 md:snap-none">
+    <div ref={box} onScroll={onScroll} {...(!maxH && { tabIndex: 0, role: "region", "aria-label": t.common.bracket })} className={cn("snap-x snap-mandatory overflow-x-auto overflow-y-hidden pb-4 md:snap-none", SCROLL_FOCUS)}>
       {/* the overlay (maxH) draws it only once its width is measured: a first pass at a guessed width would shift and re-size */}
       {(seen > 0 || !maxH) && (
       <div className="mx-auto mt-4" style={fit.outer}>
