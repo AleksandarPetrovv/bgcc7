@@ -157,8 +157,10 @@ html.lite :is(.lift, .lift-sm):hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is([class^="anim-"], [class*=" anim-"], [class^="mk-"], [class*=" mk-"]),
-  .enter-kids > * {
+  :is([class^="anim-"], [class*=" anim-"], [class^="mk-"], [class*=" mk-"], .animate-pulse, .animate-ping),
+  .enter-kids > *,
+  html.lite .mdlg[data-open],
+  html.lite .mdlg[data-closed] {
     animation: none !important;
   }
   .lift:hover,
