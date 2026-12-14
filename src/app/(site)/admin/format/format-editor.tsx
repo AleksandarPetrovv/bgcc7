@@ -102,10 +102,13 @@ export function FormatEditor({ initial }: { initial: Plan }) {
         </div>
 
         <div className="fixed inset-x-4 bottom-4 z-40 flex justify-end gap-3 sm:inset-x-auto sm:right-6">
+          <span role="status" className="sr-only">{status === "saving" ? t.admin.saving : status === "saved" ? t.admin.saved : ""}</span>
           <AnimatePresence mode="wait">
             {status !== "idle" && staleFor !== ws && (
               <motion.span
                 key={status}
+                role={status === "err" ? "alert" : undefined}
+                aria-hidden={status === "err" ? undefined : true}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
@@ -114,7 +117,7 @@ export function FormatEditor({ initial }: { initial: Plan }) {
               >
                 {status === "saving" ? t.admin.saving : status === "saved" ? t.admin.saved : t.admin.error}
                 {status === "err" && (
-                  <button type="button" onClick={() => writer.retry()} className="underline underline-offset-2 hover:text-paper">
+                  <button type="button" onClick={() => writer.retry()} className="min-h-8 px-2 underline underline-offset-2 hover:text-paper">
                     {t.error.retry}
                   </button>
                 )}

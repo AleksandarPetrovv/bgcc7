@@ -12,6 +12,7 @@ import { SlantBg } from "@/components/site/slant";
 import { AnchoredPopup, type PopPlace } from "@/components/site/anchored-popup";
 import { Catalog, Edit, Intro, useFresh, useIntroWindow } from "./format-context";
 import { roundName } from "@/lib/i18n/dict";
+import { ReorderHandle } from "@/components/admin/sortable-list";
 
 const COLOR: Record<PlanMod | "FM", string> = {
   NM: "var(--mod-nm)",
@@ -148,7 +149,7 @@ function SrInput({ value, onChange, label }: { value: number | null; onChange: (
             onChange(next);
           }}
           onBlur={() => setDraft({ value, text: fmt(value) })}
-          className="adm-bare num w-11 border-0 bg-transparent p-0 text-center text-lg leading-none text-paper outline-none placeholder:text-ash"
+          className="adm-bare num w-11 border-0 bg-transparent p-0 text-center text-lg leading-none text-paper placeholder:text-ash"
         />
       </span>
       {edit && (
@@ -190,7 +191,7 @@ function Tile({ mod, ids, title, onSelect, onMod, onRemove }: { mod: PlanMod | "
         <span className="text-xs font-display font-black" style={{ color: modHi(c) }}>
           {mod}
         </span>
-        <span className="flex w-full min-w-0 flex-col text-[0.66rem] font-display sm:text-[0.72rem] font-semibold leading-snug text-paper/85">{names.length ? names.map((name, i) => <span key={i} className="truncate">{name}</span>) : <span className="text-ash/50">—</span>}</span>
+        <span className="flex w-full min-w-0 flex-col text-[max(11px,0.7rem)] font-display sm:text-[0.72rem] font-semibold leading-snug text-paper/85">{names.length ? names.map((name, i) => <span key={i} className="truncate">{name}</span>) : <span className="text-ash/50">—</span>}</span>
       </button>
       <AnchoredPopup
         anchor={btn}
@@ -213,19 +214,19 @@ function Tile({ mod, ids, title, onSelect, onMod, onRemove }: { mod: PlanMod | "
                 </span>
               )}
               <span className="flex-1" />
-              <button type="button" onClick={() => setOpen(false)} aria-label={t.admin.close} className="grid size-6 place-items-center text-ash hover:text-paper">
+              <button type="button" onClick={() => setOpen(false)} aria-label={t.admin.close} className="grid size-7 place-items-center text-ash hover:text-paper">
                 <X className="size-3.5" />
               </button>
             </div>
             <div className="p-3">
-              <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.admin.fp.searchSubcategories} aria-label={t.admin.fp.searchSubcategories} className="adm-bare w-full border border-line bg-ink/60 px-2 py-2 text-sm outline-none focus:border-rose" />
+              <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.admin.fp.searchSubcategories} aria-label={t.admin.fp.searchSubcategories} className="adm-bare w-full border border-line bg-ink/60 px-2 py-2 text-sm focus:border-rose" />
             </div>
             <div className="max-h-64 overflow-y-auto overscroll-contain px-3 pb-3">
               {groups.map((group) => {
                 const matches = group.items.filter((item) => `${group.name} ${item.name}`.toLowerCase().includes(query.trim().toLowerCase()));
                 if (!matches.length) return null;
                 return <fieldset key={group.id} className="mb-3 last:mb-0">
-                  <legend className="mb-1 text-[0.65rem] font-display font-bold text-ash">{group.name}</legend>
+                  <legend className="mb-1 text-[max(11px,0.7rem)] font-display font-bold text-ash">{group.name}</legend>
                   {matches.map((item) => <label key={item.id} className="flex cursor-pointer items-center gap-2 py-1.5 text-sm text-paper hover:text-rose-hi">
                     <input type="checkbox" checked={ids.includes(item.id)} disabled={!edit} onChange={(e) => onSelect(e.target.checked ? [...ids, item.id] : ids.filter((id) => id !== item.id))} className="size-4 shrink-0 accent-rose" />
                     {item.name}
@@ -237,7 +238,7 @@ function Tile({ mod, ids, title, onSelect, onMod, onRemove }: { mod: PlanMod | "
             {edit && ids.length > 0 && <button type="button" onClick={() => onSelect([])} className="w-full border-t border-line px-3 py-2 text-left text-xs text-ash hover:text-paper">{t.admin.fp.clearSelection}</button>}
             {edit && onRemove && (
               <div className="flex justify-end border-t border-line px-2 py-1.5">
-                <button type="button" onClick={onRemove} className="flex items-center gap-1.5 px-2 py-1 text-[0.65rem] font-display font-bold text-ash transition-colors hover:text-rose-hi">
+                <button type="button" onClick={onRemove} className="flex items-center gap-1.5 px-2 py-1 text-[max(11px,0.7rem)] font-display font-bold text-ash transition-colors hover:text-rose-hi">
                   <Trash2 className="size-3.5" /> {t.admin.fp.removeMap}
                 </button>
               </div>
@@ -248,9 +249,9 @@ function Tile({ mod, ids, title, onSelect, onMod, onRemove }: { mod: PlanMod | "
 }
 
 const rowCls = "flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-ink py-2.5";
-const nameCls = "w-32 min-w-0 bg-transparent text-sm font-display font-black outline-none focus:text-rose-hi sm:w-40";
+const nameCls = "w-32 min-w-0 bg-transparent text-sm font-display font-black focus:text-rose-hi sm:w-40";
 
-function CatRow({ c, onChange, onRemove, prev }: { c: PlanCat; onChange: (c: PlanCat) => void; onRemove: () => void; prev: PlanRound[] }) {
+function CatRow({ c, i, total, onMove, onChange, onRemove, prev }: { c: PlanCat; i: number; total: number; onMove: (i: number, to: number) => void; onChange: (c: PlanCat) => void; onRemove: () => void; prev: PlanRound[] }) {
   const t = useDict();
   const edit = useContext(Edit);
   const drag = useDragControls();
@@ -260,9 +261,9 @@ function CatRow({ c, onChange, onRemove, prev }: { c: PlanCat; onChange: (c: Pla
   return (
     <Reorder.Item value={c} dragListener={false} dragControls={drag} whileDrag={{ scale: 1.01, boxShadow: "6px 6px 0 0 var(--rose-deep)", zIndex: 10 }} data-cascade={fresh || undefined} className={cn(rowCls, "relative focus-within:z-30", fresh && "in-left")}>
       {edit ? (
-        <button type="button" onPointerDown={(e) => drag.start(e)} aria-label={t.admin.fp.drag} title={t.admin.fp.drag} className="-mx-1 grid h-8 w-6 cursor-grab touch-none place-items-center max-sm:hidden text-ash transition-colors hover:text-paper active:cursor-grabbing">
+        <ReorderHandle controls={drag} i={i} total={total} move={onMove} name={c.name} title={t.admin.fp.drag} className="relative -mx-1 grid h-8 w-7 cursor-grab touch-none place-items-center text-ash transition-colors before:absolute before:-inset-x-2 before:-inset-y-1.5 before:content-[''] hover:text-paper active:cursor-grabbing">
           <GripVertical className="size-4" />
-        </button>
+        </ReorderHandle>
       ) : (
         <span className="-mx-1 w-6 max-sm:hidden" />
       )}
@@ -283,7 +284,7 @@ function CatRow({ c, onChange, onRemove, prev }: { c: PlanCat; onChange: (c: Pla
                 key={m}
                 type="button"
                 onClick={() => add(m)}
-                className="group/add relative isolate h-7 px-1.5 text-[0.62rem] font-display font-black text-ash transition-colors hover:text-[var(--mo)]"
+                className="group/add relative isolate h-7 px-1.5 text-[max(11px,0.7rem)] font-display font-black text-ash transition-colors hover:text-[var(--mo)]"
                 style={cssVars({ "--m": COLOR[m], "--mo": modOn(COLOR[m]) })}
               >
                 <SlantBg className="border border-line transition-colors group-hover/add:border-[var(--m)] group-hover/add:bg-[var(--m)]" />
@@ -305,6 +306,11 @@ export function RoundCard({ r, onChange, prev }: { r: PlanRound; onChange: (r: P
   const edit = useContext(Edit);
   const s = roundStats(r);
   const setCat = (k: number, c: PlanCat) => onChange({ ...r, cats: r.cats.map((x, j) => (j === k ? c : x)) });
+  const moveCat = (i: number, to: number) => {
+    const cats = [...r.cats];
+    cats.splice(to, 0, cats.splice(i, 1)[0]);
+    onChange({ ...r, cats });
+  };
   const intro = useIntroWindow();
 
   return (
@@ -314,20 +320,20 @@ export function RoundCard({ r, onChange, prev }: { r: PlanRound; onChange: (r: P
       <header className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line pb-3">
         <span data-cascade className="in-pop">
           <span className="heading-slam relative isolate inline-block px-2.5 py-1 text-xl leading-none text-white">
-            <SlantBg className="bg-rose shadow-[3px_3px_0_0_var(--rose-deep)]" />
+            <SlantBg className="bg-rose-fill shadow-[3px_3px_0_0_var(--rose-deep)]" />
             BO{s.bestOf}
           </span>
         </span>
         <h2 data-cascade className="in-wipe heading-slam flex-1 whitespace-nowrap text-2xl sm:text-3xl">{roundName(t, r.name)}</h2>
-        <div data-cascade className="in-drop flex items-center gap-2 text-[0.65rem] font-display font-bold text-ash">
+        <div data-cascade className="in-drop flex items-center gap-2 text-[max(11px,0.7rem)] font-display font-bold text-ash">
           {t.admin.fp.firstTo}
           <Stepper value={r.firstTo} min={1} max={15} onChange={(n) => onChange({ ...r, firstTo: n })} label={t.admin.fp.firstTo} />
         </div>
-        <div data-cascade className="in-drop flex items-center gap-2 text-[0.65rem] font-display font-bold text-ash">
+        <div data-cascade className="in-drop flex items-center gap-2 text-[max(11px,0.7rem)] font-display font-bold text-ash">
           {t.admin.fp.bans}
           <Stepper value={r.bans} min={0} max={MAX_BANS} onChange={(n) => onChange({ ...r, bans: n })} label={t.admin.fp.bans} />
         </div>
-        <div data-cascade className="in-drop flex items-center gap-2 text-[0.65rem] font-display font-bold text-ash">
+        <div data-cascade className="in-drop flex items-center gap-2 text-[max(11px,0.7rem)] font-display font-bold text-ash">
           {t.admin.fp.targetSr}
           <SrInput value={r.sr ?? null} onChange={(sr) => onChange({ ...r, sr })} label={t.admin.fp.targetSr} />
         </div>
@@ -345,7 +351,7 @@ export function RoundCard({ r, onChange, prev }: { r: PlanRound; onChange: (r: P
           ] as const
         ).map(([k, val]) => (
           <div key={k} className="flex flex-col gap-0.5 pl-3">
-            <span data-cascade className="in-wipe text-[0.62rem] font-display font-bold text-ash">{k}</span>
+            <span data-cascade className="in-wipe text-[max(11px,0.7rem)] font-display font-bold text-ash">{k}</span>
             <span data-cascade className="in-up num text-xl leading-none text-paper">{val}</span>
           </div>
         ))}
@@ -354,7 +360,7 @@ export function RoundCard({ r, onChange, prev }: { r: PlanRound; onChange: (r: P
       <div className="space-y-2 py-4">
         <Reorder.Group axis="y" values={r.cats} onReorder={(cats) => onChange({ ...r, cats })}>
           {r.cats.map((c, k) => (
-            <CatRow key={c.id} c={c} prev={prev} onChange={(x) => setCat(k, x)} onRemove={() => onChange({ ...r, cats: r.cats.filter((_, j) => j !== k) })} />
+            <CatRow key={c.id} c={c} i={k} total={r.cats.length} onMove={moveCat} prev={prev} onChange={(x) => setCat(k, x)} onRemove={() => onChange({ ...r, cats: r.cats.filter((_, j) => j !== k) })} />
           ))}
         </Reorder.Group>
         <div data-cascade className={cn(rowCls, "in-left")}>
