@@ -59,6 +59,7 @@ export const adminPlay = {
     other: "Other",
     reason: "Reason",
     reasonPlaceholder: "Why is this team out?",
+    reasonRequired: "A reason is required for this option.",
     confirm: "Confirm",
     scopeTitle: "Forfeit Scope",
     scopeText: "This team's next match is in the winners bracket. Should the forfeit cover only that match or the rest of the tournament?",

@@ -61,6 +61,7 @@ export const adminPlay: typeof en = {
     other: "Друго",
     reason: "Причина",
     reasonPlaceholder: "Защо отборът отпада?",
+    reasonRequired: "За тази опция е нужна причина.",
     confirm: "Потвърди",
     scopeTitle: "Обхват на отказа",
     scopeText: "Следващият мач на отбора е в горната схема. Отказът да важи само за него или за остатъка от турнира?",
