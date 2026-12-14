@@ -47,7 +47,7 @@ fn start_relay(ctl: &Ctl) {
     let c = ctl.shared.store.load();
     let Some(token) = c.token.clone() else { return };
     let Some(pass) = ctl.shared.store.password(&c.name) else {
-        ctl.shared.set(|s| s.irc = "badpass");
+        ctl.shared.set(|s| s.irc = "nopass");
         ctl.shared.note("warn", "save your irc password to enable ref mode");
         return;
     };
@@ -416,6 +416,20 @@ fn show(app: &AppHandle) {
     }
 }
 
+fn busy(app: &AppHandle) -> bool {
+    let s = app.state::<Ctl>().shared.status();
+    !s.lobbies.is_empty() || (s.linked && s.roles_ready && s.can_stream && s.streaming)
+}
+
+fn quit_or_confirm(app: &AppHandle) {
+    if busy(app) {
+        show(app);
+        let _ = app.emit("confirm_quit", ());
+    } else {
+        quit(app);
+    }
+}
+
 // tells the site the app is closing so its helper page flips to "not running" at once
 fn quit(app: &AppHandle) {
     if let Some(token) = app.state::<Ctl>().shared.store.load().token {
@@ -451,7 +465,7 @@ fn main() {
             }
             tray.on_menu_event(|app, e| match e.id.as_ref() {
                 "open" => show(app),
-                "quit" => quit(app),
+                "quit" => quit_or_confirm(app),
                 _ => {}
             })
             .on_tray_icon_event(|t, e| {
@@ -469,13 +483,8 @@ fn main() {
         .on_window_event(|w, e| match e {
             WindowEvent::CloseRequested { api, .. } => {
                 let app = w.app_handle();
-                if app.state::<Ctl>().shared.status().lobbies.is_empty() {
-                    quit(app);
-                } else {
-                    api.prevent_close();
-                    show(app);
-                    let _ = app.emit("confirm_quit", ());
-                }
+                if busy(app) { api.prevent_close(); }
+                quit_or_confirm(app);
             }
             WindowEvent::Resized(_) => {
                 if w.is_minimized().unwrap_or(false) {
