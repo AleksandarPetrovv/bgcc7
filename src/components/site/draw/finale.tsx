@@ -20,13 +20,13 @@ export function DrawFinale({ teams, compact }: { teams: { a: DrawPlayer; b: Draw
       <div className={cn("pointer-events-none inset-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_0%,color-mix(in_srgb,var(--gold)_22%,transparent),transparent)]", compact ? "absolute" : "fixed")} aria-hidden />
       {!compact && <Confetti duration={3200} />}
       <div className={cn("relative mx-auto flex w-full max-w-[112rem] flex-col justify-center", compact ? "py-2" : "min-h-[85dvh] py-6")}>
-        <header className={cn("flex flex-col items-center text-center", compact ? "mb-6 pt-8" : "mb-8 pt-8 sm:mb-12 sm:pt-9")}>
+        <header className={cn("flex flex-col items-center text-center", compact ? "mb-6 pt-8" : "mb-12 pt-9")}>
           {!compact && (
             <span className="in-drop" style={at(0, 0.2)}>
               <Wordmark size="md" className="text-paper" />
             </span>
           )}
-          <h2 className={cn("in-slam heading-slam", compact ? "text-3xl sm:text-4xl" : "mt-3 text-5xl sm:text-7xl")} style={at(0, 0.35)}>
+          <h2 className={cn("in-slam heading-slam", compact ? "text-3xl sm:text-4xl" : "mt-3 text-7xl")} style={at(0, 0.35)}>
             {t.wheel.finalTitle}
           </h2>
           <div className="mt-4 flex items-center gap-3" aria-hidden>
@@ -44,12 +44,12 @@ export function DrawFinale({ teams, compact }: { teams: { a: DrawPlayer; b: Draw
                 <Pfp src={b.avatar} className={cn("shadow-[0_0_0_3px_var(--coal)]", compact ? "-ml-3 size-10" : "-ml-4 size-14")} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                <span className={cn("truncate font-display font-black text-paper", compact ? "text-sm" : "text-base")}>{a.name}</span>
-                <span className={cn("truncate text-ash", compact ? "text-xs" : "text-sm")}>{b.name}</span>
+                <span className={cn("truncate font-display font-black text-paper", compact ? "text-sm" : "text-base 2xl:text-xl")}>{a.name}</span>
+                <span className={cn("truncate text-ash", compact ? "text-xs" : "text-sm 2xl:text-xl")}>{b.name}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end leading-none">
-                <span className={cn("num text-gold", compact ? "text-base" : "text-xl")}>#{k + 1}</span>
-                {avg !== undefined && <span className={cn("num mt-1 text-ash", compact ? "text-[0.65rem]" : "text-xs")}>{t.wheel.avgSeed(avg)}</span>}
+                <span className={cn("num text-gold", compact ? "text-base" : "text-xl 2xl:text-2xl")}>#{k + 1}</span>
+                {avg !== undefined && <span className={cn("num mt-1 text-ash", compact ? "text-xs" : "text-xs 2xl:text-xl")}>{t.wheel.avgSeed(avg)}</span>}
               </span>
             </li>
           ))}

@@ -344,7 +344,7 @@ export function DrawStage({
       <div className={cn("flex min-w-0 flex-col items-center gap-2 transition-[opacity,transform] duration-700 ease-[var(--ease)] @3xl:gap-4", players.length <= 1 && "pointer-events-none scale-90 opacity-0")} aria-hidden={players.length <= 1}>
         <div className="in-up text-center" style={at(1 + k)}>
           <div className={cn("text-base font-display font-black @3xl:text-xl", tone === "rose" ? "text-rose-hi" : "text-balkan-hi")}>{t.wheel.tier[w]}</div>
-          <div className="num text-xs text-ash">{t.wheel.seeds(from, from + n - 1)}</div>
+          <div className="num text-xs text-ash @7xl:text-xl">{t.wheel.seeds(from, from + n - 1)}</div>
         </div>
         <div className="in-pop w-[70%] max-w-[min(19rem,31vh)] pt-[5%]" style={at(3 + k)}>
           <Wheel players={players} tone={tone} speed={speed} spin={spin?.w === w ? spin : null} dim={!!turn && turn !== w} onLanded={landed} onLive={(p) => setLive((l) => ({ ...l, [w]: p }))} empty={t.wheel.empty} hub={w.toUpperCase()} />
@@ -369,12 +369,12 @@ export function DrawStage({
             </div>
           )}
         </div>
-        <span className={cn("text-xs font-display font-bold sm:text-sm", role === "captain" ? "text-rose-hi" : "text-balkan-hi")}>{t.wheel[role]}</span>
-        <span className="flex h-6 w-full min-w-0 items-center justify-center">
+        <span className={cn("text-xs font-display font-bold sm:text-sm @7xl:text-xl", role === "captain" ? "text-rose-hi" : "text-balkan-hi")}>{t.wheel[role]}</span>
+        <span className="flex h-6 w-full min-w-0 items-center justify-center @7xl:h-8">
           {p && (
             <span data-name={p.id} className="flex min-w-0 max-w-full items-center">
               {/* typed in while the pfp travels (or pops in, for the last team) */}
-              <Letters key={p.id} text={p.name} plain d={k < 0 ? 0.1 : delay + 0.3} s={Math.min(0.045, 0.6 / Math.max(p.name.length, 1))} className="min-w-0 truncate text-base font-display font-black sm:text-lg" />
+              <Letters key={p.id} text={p.name} plain d={k < 0 ? 0.1 : delay + 0.3} s={Math.min(0.045, 0.6 / Math.max(p.name.length, 1))} className="min-w-0 truncate text-base font-display font-black sm:text-lg @7xl:text-2xl" />
             </span>
           )}
         </span>
@@ -398,6 +398,8 @@ export function DrawStage({
     <>
       {/* viewers: the bracket opens full screen over the teams */}
       {!admin && <AnimatePresence>{bracketView(true)}</AnimatePresence>}
+      {/* teams and bracket: top right, above the bracket cover */}
+      {!admin && final && <Casters casters={feed.casters} pairs className="fixed right-[max(2rem,4vw)] top-[5vh] z-[60] max-w-[31vw]" />}
       <AnimatePresence mode="wait" initial={false}>
       {admin && bracket ? (
         bracketView()
@@ -407,17 +409,19 @@ export function DrawStage({
         <motion.div key="stage" exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
           <div ref={root} className="@container w-full">
             <header className="relative mb-6 flex flex-wrap items-end gap-x-6 gap-y-3 @3xl:mb-8">
-              <Casters casters={feed.casters} small={admin} className="absolute right-0 top-full z-10 mt-2" />
               {wordmark && (
                 <span className="in-drop" style={at(0, 0.05)}>
                   <Wordmark size="md" className="text-paper" />
                 </span>
               )}
-              <h1 className="heading-slam in-wipe text-3xl @3xl:text-4xl" style={at(0, 0.15)}>
+              <h1 className="heading-slam in-wipe text-3xl @3xl:text-4xl @7xl:[&:lang(bg)]:text-[min(2.25rem,1.8cqw)]" style={at(0, 0.15)}>
                 {t.wheel.title}
               </h1>
+              <div className="pointer-events-none order-last flex basis-full justify-center @7xl:absolute @7xl:inset-0 @7xl:z-10 @7xl:items-center-safe">
+                <Casters casters={feed.casters} small={admin} pairs className="@7xl:max-w-[30%]" />
+              </div>
               <div className="in-right ml-auto flex items-center gap-4" style={at(0, 0.3)}>
-                <span className="relative isolate px-3.5 py-1.5 text-sm font-display font-bold text-white">
+                <span className="relative isolate px-3.5 py-1.5 text-sm font-display font-bold text-white @7xl:text-xl">
                   <SlantBg className={cn("transition-colors duration-500", turn === "a" ? "bg-rose" : turn === "b" ? "bg-balkan-deep" : "bg-gold-deep")} />
                   {t.wheel.next[turn ?? "done"]}
                 </span>
@@ -450,10 +454,10 @@ export function DrawStage({
             </div>
 
             <section className="mt-8">
-              <h2 className="in-left mb-3 text-sm font-display font-bold text-ash" style={at(7)}>
+              <h2 className="in-left mb-3 text-sm font-display font-bold text-ash @7xl:text-xl" style={at(7)}>
                 {t.wheel.teams}
               </h2>
-              <ol className={cn("grid grid-cols-2 gap-x-3 gap-y-3 @3xl:grid-cols-4 @3xl:gap-x-4", admin ? "mx-auto @3xl:max-w-[90%]" : "@7xl:grid-cols-8")}>
+              <ol className={cn("grid grid-cols-2 gap-x-3 gap-y-3 @3xl:grid-cols-4 @3xl:gap-x-4", admin ? "mx-auto @3xl:max-w-[90%]" : "")}>
                 {Array.from({ length: n }, (_, i) => {
                   const pair = board[i];
                   const a = pair && byId.get(pair.a);
@@ -462,7 +466,7 @@ export function DrawStage({
                     <li key={i} className="in-up relative isolate flex h-[4.25rem] min-w-0 items-center gap-2 px-2.5 @3xl:gap-2.5 @3xl:px-4" style={at(i, 0.85, 0.03)}>
                       <SlantBg className={cn("transition-colors duration-500", a ? "border border-line bg-coal" : "border-2 border-dashed border-line/80 bg-ink/70")} />
                       {/* top right once filled: the captain's crown sits top left */}
-                      <span className={cn("num absolute text-[0.65rem] text-ash", a ? "right-3 top-1" : "left-4 top-1/2 -translate-y-1/2 text-xs")}>{i + 1}</span>
+                      <span className={cn("num absolute text-xs text-ash", a ? "right-3 top-1" : "left-4 top-1/2 -translate-y-1/2 text-xs")}>{i + 1}</span>
                       {a && b ? (
                         <>
                           <span className="ml-1.5 flex shrink-0 @3xl:ml-2">
@@ -474,8 +478,8 @@ export function DrawStage({
                             </span>
                           </span>
                           <motion.span initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.45, duration: 0.3 }} className="flex min-w-0 flex-col leading-tight">
-                            <span className="truncate text-[0.7rem] font-bold @3xl:text-xs">{a.name}</span>
-                            <span className="truncate text-[0.7rem] text-ash @3xl:text-xs">{b.name}</span>
+                            <span className="truncate text-[0.7rem] font-bold @3xl:text-xs @7xl:text-xl">{a.name}</span>
+                            <span className="truncate text-[0.7rem] text-ash @3xl:text-xs @7xl:text-xl">{b.name}</span>
                           </motion.span>
                         </>
                       ) : null}

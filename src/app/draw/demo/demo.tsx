@@ -160,7 +160,7 @@ export function DrawDemo() {
   return (
     <>
       <DrawStage key={view.mount} feed={feed} onIdle={onIdle} wordmark speed={view.beat.speed} />
-      <DemoScenes options={scenes} index={sceneOf(view.beat.feed)} onPick={pick} />
+      <DemoScenes options={scenes} index={sceneOf(view.beat.feed)} onPick={pick} bottom />
     </>
   );
 }
