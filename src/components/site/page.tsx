@@ -68,10 +68,10 @@ export function SubHeading({ children, className }: { children: React.ReactNode;
 
 export function Tag({ children, tone = "rose", className }: { children: React.ReactNode; tone?: "rose" | "balkan" | "ink" | "paper"; className?: string }) {
   const t = {
-    rose: "bg-rose text-white",
+    rose: "bg-rose-fill text-white",
     balkan: "bg-balkan text-on-fill",
     ink: "bg-ink text-paper",
     paper: "bg-paper text-ink",
   }[tone];
-  return <span className={cn("inline-block px-1.5 py-0.5 text-[0.6rem] font-display font-bold leading-none", t, className)}>{children}</span>;
+  return <span className={cn("inline-block px-1.5 py-0.5 text-[max(11px,0.6rem)] font-display font-bold leading-none", t, className)}>{children}</span>;
 }

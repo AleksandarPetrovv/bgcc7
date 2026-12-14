@@ -25,7 +25,7 @@ export function PageTitle({
   );
   return (
     <div className="no-enter relative mb-6 flex flex-wrap items-end gap-x-8 gap-y-3 pb-3 sm:mb-8 sm:gap-y-4">
-      <h1 className="heading-slam min-w-0 max-w-full break-words text-[clamp(2rem,8.5vw,3rem)] sm:text-6xl">
+      <h1 className="heading-slam min-w-0 max-w-full break-words text-[clamp(min(2rem,10vw),8.5vw,3rem)] sm:text-6xl">
         <span className="anim-letter">
           {children}
           {!accent && mk}
