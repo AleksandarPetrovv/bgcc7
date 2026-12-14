@@ -11,7 +11,7 @@ import { useTournament } from "./tournament";
 import { roundName } from "@/lib/i18n/dict";
 
 export type { Picks };
-import { cn } from "@/lib/utils";
+import { cn, SCROLL_FOCUS } from "@/lib/utils";
 import { fitBox, useFit } from "./use-fit";
 import { HEX } from "@/lib/theme";
 import { availOr, colWidth, isPhone, upscale, wirePath } from "@/lib/bracket-geometry";
@@ -44,7 +44,7 @@ export function PickemsBracket({ picks, onPick, locked = [] }: { picks: Picks; o
   };
 
   return (
-    <div ref={ref} className="overflow-x-auto overflow-y-hidden pb-4">
+    <div ref={ref} tabIndex={0} role="region" aria-label={t.common.bracket} className={cn("overflow-x-auto overflow-y-hidden pb-4", SCROLL_FOCUS)}>
       <div className="mx-auto mt-10" style={fit.outer}>
       <div className={cn("relative [--spacing:4px] [--text-xs:12px] [--text-sm:14px] [--text-lg:18px] [--text-2xl:24px]", scale === 1 && "mx-auto")} style={fit.inner}>
         <svg className="pointer-events-none absolute inset-0" width={width} height={height} aria-hidden>
@@ -105,15 +105,15 @@ export function PickemsBracket({ picks, onPick, locked = [] }: { picks: Picks; o
                 const right = !!tid && winner === tid;
                 const miss = picked && winner != null && !right;
                 const lost = !!clean[id] && !picked && !right;
+                const live = !readOnly && !locked.includes(id) && !!team && !!pair[0] && !!pair[1];
+                const Slot = live ? "button" : "div";
                 return (
-                  <button
+                  <Slot
                     key={i}
-                    type="button"
-                    disabled={readOnly || locked.includes(id) || !team || !pair[0] || !pair[1]}
-                    onClick={() => team && onPick?.(id, team.id)}
+                    {...(live ? { type: "button" as const, onClick: () => onPick?.(id, team.id) } : {})}
                     className={cn(
                       "flex min-h-0 flex-1 items-center gap-2 px-2 text-left text-[13px] transition-colors",
-                      right ? "bg-[color-mix(in_oklab,var(--balkan)_14%,var(--coal))] font-display font-black text-balkan-hi" : miss ? "bg-rose/15 font-display font-black text-rose-hi" : picked ? "bg-coal/55 font-display font-black text-paper" : "font-display font-bold enabled:hover:bg-slate",
+                      right ? "bg-[color-mix(in_oklab,var(--balkan)_14%,var(--coal))] font-display font-black text-balkan-hi" : miss ? "bg-rose/15 font-display font-black text-rose-hi" : picked ? "bg-coal/55 font-display font-black text-paper" : cn("font-display font-bold", live && "hover:bg-slate"),
                       lost && "text-ash",
                       !team && "cursor-default italic text-ash",
                     )}
@@ -132,7 +132,7 @@ export function PickemsBracket({ picks, onPick, locked = [] }: { picks: Picks; o
                     ) : (
                       (picked || right) && <Check className={cn("size-4 shrink-0", !right && "text-paper/70")} aria-label={right && !picked ? t.pickems.winner : t.pickems.yourPick} />
                     )}
-                  </button>
+                  </Slot>
                 );
               })}
             </div>
