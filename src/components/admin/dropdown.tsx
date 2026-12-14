@@ -8,6 +8,7 @@ import { Pfp } from "@/components/site/pfp";
 import { EASE } from "@/lib/ease";
 import { SlantBg } from "@/components/site/slant";
 import { AnchoredPopup } from "@/components/site/anchored-popup";
+import { useDict } from "@/components/site/lang";
 
 export type DropOption = {
   value: string;
@@ -37,6 +38,7 @@ function OptionAvatar({ src }: { src: string | null }) {
 
 export function Dropdown({ options, name, value, defaultValue, onChange, placeholder, required, disabled, className, multiple, "aria-label": aria }: Props) {
   const id = useId();
+  const t = useDict();
   const [inner, setInner] = useState(defaultValue ?? "");
   const cur = value ?? inner;
   const [open, setOpen] = useState(false);
@@ -116,6 +118,7 @@ export function Dropdown({ options, name, value, defaultValue, onChange, placeho
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
+        aria-activedescendant={open && !search && shown[hi] ? `${id}-${hi}` : undefined}
         aria-label={aria}
         onClick={() => toggle(!open)}
         onKeyDown={key}
@@ -166,13 +169,19 @@ export function Dropdown({ options, name, value, defaultValue, onChange, placeho
                 <Search className="size-3.5 shrink-0 text-ash" />
                 <input
                   autoFocus
+                  role="combobox"
+                  aria-label={t.common.find}
+                  aria-expanded
+                  aria-controls={id}
+                  aria-autocomplete="list"
+                  aria-activedescendant={shown[hi] ? `${id}-${hi}` : undefined}
                   value={q}
                   onChange={(e) => {
                     setQ(e.target.value);
                     setHi(0);
                   }}
                   className="min-h-0 w-full border-0 bg-transparent p-0 text-sm text-paper outline-none placeholder:text-ash"
-                  placeholder="…"
+                  placeholder={`${t.common.find}…`}
                 />
               </label>
             )}
@@ -186,6 +195,7 @@ export function Dropdown({ options, name, value, defaultValue, onChange, placeho
                     type="button"
                     role="option"
                     aria-selected={on}
+                    id={`${id}-${i}`}
                     data-i={i}
                     tabIndex={-1}
                     initial={{ opacity: 0, x: -10 }}
