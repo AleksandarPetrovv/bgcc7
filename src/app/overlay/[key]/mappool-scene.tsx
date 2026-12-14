@@ -117,6 +117,7 @@ export function MappoolScene({ feed }: { feed: OverlayFeed }) {
   rows = Math.min(rows, Math.max(1, ...groups.map((g) => g.maps.length)));
   const spans = groups.map((g) => Math.max(1, Math.ceil(g.maps.length / rows)));
   const cardH = Math.min(122, Math.floor((640 - (rows - 1) * 12) / rows));
+  const big = cardH >= 96;
   const modColor = (slot: string) => Object.values(MODS).find((m) => slot.toUpperCase().replace(/\d+$/, "") === m.short)?.color;
   const nowSlot = feed.current ? norm(feed.current.slot) : null;
   const skill = !!feed.groups?.length;
@@ -202,7 +203,7 @@ export function MappoolScene({ feed }: { feed: OverlayFeed }) {
                         <span className="font-display text-[26px] font-black italic uppercase leading-none" style={{ color: stamp.side.hi }}>
                           {stamp.word}
                         </span>
-                        <span className="max-w-[200px] truncate text-[13px] font-display font-bold text-paper/80">{stamp.name}</span>
+                        <span className={cn("max-w-[200px] truncate font-display font-bold text-paper", big ? "text-[20px]" : "text-[13px]")}>{stamp.name}</span>
                       </span>
                     </motion.div>
                   )}
@@ -223,14 +224,14 @@ export function MappoolScene({ feed }: { feed: OverlayFeed }) {
                         {map.slot}
                       </span>
                       {skill && mk && mk !== "Tiebreaker" && (
-                        <Slant className="absolute right-2.5 top-2 px-1.5 text-[13px] font-display font-black leading-5" layer="border" style={{ borderColor: modHi(MODS[mk].color) }}>
+                        <Slant className={cn("absolute right-2.5 top-2 px-1.5 font-display font-black", big ? "text-[18px] leading-6" : "text-[13px] leading-5")} layer="border" style={{ borderColor: modHi(MODS[mk].color) }}>
                           <span style={{ color: modHi(MODS[mk].color) }}>{MODS[mk].short}</span>
                         </Slant>
                       )}
                     </div>
-                    <h3 className="truncate text-[19px] font-black leading-tight">{map.title}</h3>
-                    <div className="flex items-baseline gap-3 text-[14px] font-bold">
-                      {cardH >= 96 && <p className="min-w-0 truncate text-ash">[{map.version}]</p>}
+                    <h3 className={cn("truncate font-black leading-tight", big ? "text-[21px]" : "text-[19px]")}>{map.title}</h3>
+                    <div className={cn("flex items-baseline gap-3 font-bold", big ? "text-[18px]" : "text-[14px]")}>
+                      {big && <p className="min-w-0 truncate text-paper/90">[{map.version}]</p>}
                       <span className="num ml-auto shrink-0 font-black text-gold-hi">{map.sr.toFixed(2)}★</span>
                     </div>
                   </div>
@@ -242,8 +243,9 @@ export function MappoolScene({ feed }: { feed: OverlayFeed }) {
         ))}
       </div>
       {!!feed.chat?.length && (
+        // under the tiebreaker column (always last and a single map), bottom-anchored
         <div className="absolute bottom-[40px] right-[72px] flex">
-          <StreamChat lines={feed.chat} rows={5} className="w-[696px]" delay={0.8} />
+          <StreamChat lines={feed.chat} rows={6} className="w-[340px]" delay={0.8} />
         </div>
       )}
     </div>

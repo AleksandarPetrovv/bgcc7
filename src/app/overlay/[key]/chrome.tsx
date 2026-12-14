@@ -21,7 +21,7 @@ function Img({ src, className, style }: { src: string; className?: string; style
   return <img src={src} alt="" className={className} style={style} decoding="async" onError={() => setFailed(src)} />;
 }
 
-export const LABEL = "text-[15px] font-display font-bold text-ash";
+export const LABEL = "text-[20px] font-display font-bold text-ash";
 
 export function Lockup({ num, size, className, animate, invert }: { num: string; size: number; className?: string; animate?: boolean; invert?: boolean }) {
   return (
@@ -265,7 +265,7 @@ export function PlayerCard({ p, size = 150, delay = 0 }: { p: FeedTeam["players"
           // eslint-disable-next-line @next/next/no-img-element
           <img src={`https://flagcdn.com/w80/${p.country.toLowerCase()}.png`} alt="" className="h-[16px]" />
         )}
-        {p.rank ? <span className="num text-[18px] text-ash">#{p.rank.toLocaleString("en-US")}</span> : null}
+        {p.rank ? <span className="num text-[20px] text-ash">#{p.rank.toLocaleString("en-US")}</span> : null}
       </span>
     </motion.div>
   );
