@@ -68,7 +68,7 @@ export function VoteCell({ id, viewer, mine, mineNote, canVote, own, picked, won
           />
           {lead && !picked && (
             <span className="absolute -left-1.5 -top-2.5 isolate grid size-6 place-items-center text-white">
-              <SlantBg className="bg-rose shadow-[2px_2px_0_0_var(--rose-deep)]" />
+              <SlantBg className="bg-rose-fill shadow-[2px_2px_0_0_var(--rose-deep)]" />
               <Crown className="size-3.5" />
             </span>
           )}

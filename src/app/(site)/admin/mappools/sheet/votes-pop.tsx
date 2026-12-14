@@ -13,22 +13,28 @@ export function VotesPop({ label, votes, waiting, pts }: { label: string; votes:
   const t = useDict();
   const btn = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"closed" | "preview" | "pinned">("closed");
+  const open = mode !== "closed";
   const [up, setUp] = useState(false);
 
-  const show = () => {
+  const show = (next: "preview" | "pinned") => {
     clearTimeout(timer.current);
+    if (open) {
+      if (next === "pinned") setMode(next);
+      return;
+    }
     const r = btn.current?.getBoundingClientRect();
     if (r) setUp(r.top > window.innerHeight / 2);
-    setOpen(true);
+    setMode(next);
   };
   const close = useCallback(() => {
     clearTimeout(timer.current);
-    setOpen(false);
+    setMode("closed");
   }, []);
   const later = () => {
+    if (mode !== "preview") return;
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setOpen(false), 220);
+    timer.current = setTimeout(close, 220);
   };
   const stay = () => clearTimeout(timer.current);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -46,10 +52,9 @@ export function VotesPop({ label, votes, waiting, pts }: { label: string; votes:
       <button
         ref={btn}
         type="button"
-        onPointerEnter={(e) => e.pointerType === "mouse" && show()}
+        onPointerEnter={(e) => e.pointerType === "mouse" && show("preview")}
         onPointerLeave={(e) => e.pointerType === "mouse" && later()}
-        onFocus={show}
-        onClick={() => (open ? close() : show())}
+        onClick={() => (mode === "pinned" ? close() : show("pinned"))}
         aria-expanded={open}
         className="num relative block cursor-help border-b border-dashed border-ash/60 text-[max(11px,0.72rem)] font-display before:absolute before:-inset-x-2 before:-inset-y-2.5 before:content-[''] font-bold text-ash transition-colors hover:border-paper hover:text-paper"
       >
