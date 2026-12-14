@@ -9,17 +9,17 @@ import { CALM, EASE } from "@/lib/ease";
 import { TEAM } from "./chrome";
 
 const SIZE = {
-  full: { row: 42, pfp: 28, name: "text-[18px]", text: "text-[18px]", gap: "gap-3" },
-  compact: { row: 26, pfp: 20, name: "text-[15px]", text: "text-[15px]", gap: "gap-2" },
+  full: { row: 46, pfp: 32, name: "text-[22px]", text: "text-[22px]", gap: "gap-3" },
+  compact: { row: 34, pfp: 26, name: "text-[20px]", text: "text-[20px]", gap: "gap-2" },
 } as const;
 
 // chat scrolls with a slow in-out curve instead of the house ease-out, which reads as a jump at the start of each scroll
 
 const nameColor = (l: FeedChat) => (l.ref ? "var(--balkan-hi)" : l.side ? TEAM[l.side - 1].hi : "var(--paper)");
 
-/** the lobby chat on stream (`pics` off for Twitch, which has no pictures): the newest `rows` lines, bottom-anchored. new lines push the whole list up in one slide that
+/** the newest `rows` lines, bottom-anchored. new lines push the whole list up in one slide that
  *  starts from wherever the list is, so lines never snap first; one extra line sits above the box and fades out under the top mask */
-export function StreamChat({ lines, rows, size = "full", pics = true, className, delay = 0 }: { lines: FeedChat[]; rows: number; size?: keyof typeof SIZE; pics?: boolean; className?: string; delay?: number }) {
+export function StreamChat({ lines, rows, size = "full", twitch, center, className, delay = 0 }: { lines: FeedChat[]; rows: number; size?: keyof typeof SIZE; twitch?: boolean; center?: boolean; className?: string; delay?: number }) {
   const s = SIZE[size];
   const shown = lines.slice(-(rows + 1));
   const keys = shown.map((l) => l.key).join("\n");
@@ -57,11 +57,11 @@ export function StreamChat({ lines, rows, size = "full", pics = true, className,
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={CALM}
-              className={cn("flex items-center", s.gap)}
+              className={cn("items-center", twitch ? "grid grid-cols-[400px_minmax(0,1fr)] gap-5" : cn("flex", center && "justify-center", s.gap))}
               style={{ height: s.row }}
             >
-              {pics && <Pfp src={l.avatar} className="shrink-0" style={{ width: s.pfp, height: s.pfp }} />}
-              <span className={cn("shrink-0 font-display leading-none", l.ref ? "font-black" : "font-bold", s.name)} style={{ color: nameColor(l) }}>
+              {!twitch && <Pfp src={l.avatar} className="shrink-0" style={{ width: s.pfp, height: s.pfp }} />}
+              <span className={cn("shrink-0 font-display leading-none", l.ref ? "font-black" : "font-bold", s.name, twitch && "truncate text-right text-rose-hi")} style={twitch ? undefined : { color: nameColor(l) }}>
                 {l.name}
               </span>
               <span className={cn("min-w-0 truncate font-bold leading-none text-paper", s.text)}>{l.text}</span>

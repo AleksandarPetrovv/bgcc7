@@ -43,7 +43,8 @@ function Soon({ feed }: { feed: OverlayFeed }) {
       <motion.div className="absolute inset-x-0 top-[110px] flex justify-center" initial={{ opacity: 0, y: -24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }}>
         <Lockup num={editionNum(feed)} size={150} animate />
       </motion.div>
-      <div className="absolute inset-x-0 bottom-[230px] top-[280px] flex items-center justify-center">
+      {/* bottom leaves room for the chat between the countdown and the rule */}
+      <div className="absolute inset-x-0 bottom-[452px] top-[280px] flex items-center justify-center">
         <FlipCountdown key={`${feed.match.id}:${feed.match.startsAt}`} to={feed.match.startsAt ? Date.parse(feed.match.startsAt) : NaN} at={feed.at} />
       </div>
       <div className="absolute inset-x-[72px] bottom-[110px] flex flex-col gap-12">
@@ -283,7 +284,7 @@ function Break({ feed }: { feed: OverlayFeed }) {
   return (
     <>
       <TopBar feed={feed} />
-      <div className="absolute inset-x-0 top-[200px] flex flex-col items-center">
+      <div className="absolute inset-x-0 top-[166px] flex flex-col items-center">
         <motion.div className="mt-10 flex flex-col items-center" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15, ease: EASE }}>
           <Echo text="Be right" className="text-[180px]" />
           <Echo text="back" className="text-[180px]" color="var(--rose)" />
@@ -308,14 +309,16 @@ export function CalmScene({ feed }: { feed: OverlayFeed }) {
       {s === "intro" && <Intro feed={feed} />}
       {s === "winner" && <Winner feed={feed} />}
       {s === "brb" && <Break feed={feed} />}
+      {/* intro: centred under the VS; winner: out at the right edge, clear of the players */}
       {!!feed.chat?.length && (s === "intro" || s === "winner") && (
         <div className={cn("absolute flex", s === "intro" ? "inset-x-0 bottom-[76px] justify-center" : "bottom-[258px] right-[72px]")}>
-          <StreamChat lines={feed.chat} rows={6} className={s === "intro" ? "w-[640px]" : "w-[560px]"} delay={1.2} />
+          <StreamChat lines={feed.chat} rows={s === "intro" ? 5 : 4} center={s === "intro"} className={s === "intro" ? "w-[640px]" : "w-[440px]"} delay={1.2} />
         </div>
       )}
+      {/* soon and brb: centred above the rule (y ~852), under the countdown / title */}
       {!!feed.twitch?.length && (s === "soon" || s === "brb") && (
-        <div className={cn("absolute flex", s === "soon" ? "bottom-[280px] right-[72px]" : "inset-x-0 bottom-[250px] justify-center")}>
-          <StreamChat lines={feed.twitch} rows={s === "soon" ? 6 : 5} pics={false} className={s === "soon" ? "w-[440px]" : "w-[640px]"} delay={1.2} />
+        <div className="absolute inset-x-0 bottom-[268px] flex justify-center">
+          <StreamChat lines={feed.twitch} rows={4} twitch className="w-[960px]" delay={1.2} />
         </div>
       )}
     </div>

@@ -10,7 +10,8 @@ import { Casters } from "@/components/site/casters";
 import { useDict } from "@/components/site/lang";
 import { CalmScene } from "./calm-scenes";
 import { MappoolScene } from "./mappool-scene";
-import { GameplayScene } from "./gameplay-scene";
+import { CASTERS_BOX, GameplayScene } from "./gameplay-scene";
+import { cn } from "@/lib/utils";
 import { BracketScene, ScheduleScene } from "./schedule-scenes";
 import styles from "./overlay-view.module.css";
 
@@ -114,8 +115,22 @@ function OverlaySubscription({ url, onPick }: { url: string; onPick?: (scene: Sc
           {scene === "gameplay" ? <GameplayScene feed={view} /> : scene === "mappool" ? <MappoolScene feed={view} /> : scene === "schedule" ? <ScheduleScene feed={view} /> : scene === "bracket" ? <BracketScene feed={view} /> : <CalmScene feed={view} />}
         </div>
       )}
-      {/* under the header at the right edge: past the team plates (end at y 140) and clear of the round and bracket lockups; z-40 keeps it above every scene, under the wipe */}
-      <Casters casters={feed?.casters} className="absolute right-[40px] top-[146px] z-40" />
+      {/* each scene has its own free spot; z-40 keeps it above every scene, under the wipe */}
+      {scene === "gameplay" ? (
+        <div className="absolute z-40 flex items-center justify-center pl-8 pr-4" style={CASTERS_BOX}>
+          <Casters casters={feed?.casters} small pairs />
+        </div>
+      ) : (
+        <div className={cn(
+          "absolute z-40 flex items-center justify-end",
+          scene === "mappool" ? "right-[250px] top-[152px] h-[100px] w-[480px]" :
+          scene === "bracket" ? "right-[56px] top-[108px] h-[108px] w-[540px]" :
+          scene === "soon" ? "right-[72px] top-[110px] h-[150px] w-[500px]" :
+          "right-[72px] top-[112px] h-[108px] w-[540px]",
+        )}>
+          <Casters casters={feed?.casters} small={scene === "mappool" || scene === "schedule"} pairs />
+        </div>
+      )}
       <AnimatePresence>{wipe > 0 && <Wipe key={wipe} />}</AnimatePresence>
     </StageFrame>
     {onPick && feed?.demo && (
@@ -134,7 +149,7 @@ function OverlaySubscription({ url, onPick }: { url: string; onPick?: (scene: Sc
 
 function DemoPicker({ scenes, scene, onPick }: { scenes: Scene[]; scene: Scene; onPick: (scene: Scene) => void }) {
   const t = useDict();
-  return <DemoScenes options={scenes.map((s) => t.admin.stream.scenes[s])} index={scenes.indexOf(scene)} onPick={(i) => onPick(scenes[i])} />;
+  return <DemoScenes options={scenes.map((s) => t.admin.stream.scenes[s])} index={scenes.indexOf(scene)} onPick={(i) => onPick(scenes[i])} bottom idle />;
 }
 
 const SWEEP = [

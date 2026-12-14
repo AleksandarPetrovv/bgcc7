@@ -54,6 +54,8 @@ const CW = 576;
 const CH = 432;
 const LEFT = (1920 - 2 * CW) / 2;
 const BOTTOM = TOP + 2 * CH;
+/** where the commentators sit in this scene: the blue column, in the gap between its two players */
+export const CASTERS_BOX = { left: LEFT + 2 * CW, top: TOP + CH - 80, width: LEFT, height: 160 };
 const BOXES = [
   { x: LEFT, y: TOP, side: 0, n: 1 },
   { x: LEFT, y: TOP + CH, side: 0, n: 2 },
@@ -82,20 +84,21 @@ function Player({ c, p, side, reduced }: { c?: LiveClient; p?: OverlayFeed["team
   if (!started && c && (c.score > 0 || c.combo > 0)) setStarted(true);
   const move = { duration: reduced ? 0 : 0.6, ease: EASE };
   return (
-    <div className={cn("flex h-full flex-col items-center justify-center gap-4 text-center transition-opacity duration-300", right ? "pl-8 pr-4" : "pl-4 pr-8", c?.failed && "opacity-45")}>
-      <motion.div layout="position" transition={move} className="flex min-w-0 max-w-full flex-col items-center gap-3">
+    <div className={cn("flex h-full flex-col items-center justify-center gap-4 text-center transition-opacity duration-300", right ? "pl-8 pr-4" : "pl-4 pr-8")}>
+      <motion.div layout="position" transition={move} className={cn("flex min-w-0 max-w-full flex-col items-center gap-3 transition-opacity duration-300", c?.failed && "opacity-45")}>
         {p?.avatar && (
           <Pfp src={p.avatar} className="size-[82px]" />
         )}
         <div className="flex min-w-0 max-w-full flex-col items-center">
           <span className="max-w-[320px] truncate font-display text-[30px] font-black leading-tight">{c?.name ?? p?.name ?? ""}</span>
-          <span className="num text-[18px] font-black" style={{ color: t.hi }}>
+          <span className="num text-[20px] font-black" style={{ color: t.hi }}>
             {p?.rank ? `#${p.rank.toLocaleString("en-US")}` : ""}
           </span>
         </div>
       </motion.div>
+      {c?.failed && <span className="font-display text-[22px] font-black leading-none text-rose-hi">Failed</span>}
       {c && started && (
-        <motion.div className="flex flex-col items-center gap-4" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ ...move, delay: reduced ? 0 : 0.1 }}>
+        <motion.div className="flex flex-col items-center gap-4" initial={{ opacity: 0, y: 40 }} animate={{ opacity: c.failed ? 0.45 : 1, y: 0 }} transition={{ ...move, delay: reduced ? 0 : 0.1 }}>
           <span className="num font-display text-[54px] font-black leading-none" style={{ color: t.hi }}>
             <Count value={c.score} reduced={reduced} />
           </span>
@@ -251,13 +254,13 @@ export function GameplayScene({ feed }: { feed: OverlayFeed }) {
           <AnimatePresence>
             {talk && (
               <div key="chat" className="absolute inset-y-0 left-[var(--gp-side)] flex items-center pt-[4px]">
-                <StreamChat lines={feed.chat ?? []} rows={3} size="compact" className="w-[820px]" delay={0.25} />
+                <StreamChat lines={feed.chat ?? []} rows={2} size="compact" className="w-[600px]" delay={0.25} />
               </div>
             )}
           </AnimatePresence>
           <motion.div
             key={current?.id ?? "none"}
-            className={cn("flex h-full min-w-0 items-center", MORPH, talk ? "gap-3 pl-[844px]" : "gap-4 pl-0")}
+            className={cn("flex h-full min-w-0 items-center", MORPH, talk ? "gap-3 pl-[624px]" : "gap-4 pl-0")}
             initial={{ x: -60, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.5, ease: EASE }}
@@ -268,8 +271,8 @@ export function GameplayScene({ feed }: { feed: OverlayFeed }) {
                   <span className={cn("font-display font-black italic leading-none", MORPH, talk ? "text-[24px]" : "text-[34px]")} style={{ color: modOn(slotC) }}>{current.slot}</span>
                 </Slant>
                 <div className="min-w-0 flex-1">
-                  <h3 className={cn("truncate font-black leading-tight", MORPH, talk ? "text-[18px]" : "text-[24px]")}>{current.title}</h3>
-                  <p className={cn("truncate font-bold text-ash", MORPH, talk ? "text-[12px]" : "text-[14px]")}>
+                  <h3 className={cn("truncate font-black leading-tight", MORPH, talk ? "text-[20px]" : "text-[26px]")}>{current.title}</h3>
+                  <p className={cn("truncate font-bold text-paper/90", MORPH, talk ? "text-[18px]" : "text-[20px]")}>
                     [{current.version}] · {current.creator}
                   </p>
                 </div>
@@ -283,14 +286,14 @@ export function GameplayScene({ feed }: { feed: OverlayFeed }) {
                     ["Length", len(current.length)],
                   ].map(([k, v]) => (
                     <div key={k} className="flex items-baseline gap-1">
-                      <dt className={cn("text-[11px] font-display font-bold", k === "★" ? "text-gold-hi" : "text-ash")}>{k}</dt>
-                      <dd className={cn("num font-black", MORPH, talk ? "text-[15px]" : "text-[18px]")}>{v}</dd>
+                      <dt className={cn("font-display font-bold", MORPH, talk ? "text-[18px]" : "text-[20px]", k === "★" ? "text-gold-hi" : "text-ash")}>{k}</dt>
+                      <dd className={cn("num font-black", MORPH, talk ? "text-[20px]" : "text-[24px]")}>{v}</dd>
                     </div>
                   ))}
                 </dl>
               </>
             ) : (
-              <span className="text-[14px] font-display font-bold text-ash">{feed.match.round}</span>
+              <span className="text-[20px] font-display font-bold text-ash">{feed.match.round}</span>
             )}
             {/* mb lifts the wordmark ~3.5px so its letters (not the taller 7) centre on the stat numbers */}
             <Lockup num={editionNum(feed)} size={22} className="mb-[7px] ml-auto shrink-0 pl-3" />
