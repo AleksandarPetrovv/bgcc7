@@ -73,7 +73,7 @@ function ChatSession({
 
   return (
     <div className="border-t border-line">
-      <div ref={box} onScroll={onScroll} className="h-[25rem] overflow-y-auto px-3 py-2 text-[0.95rem] [overflow-anchor:none]">
+      <div ref={box} onScroll={onScroll} role="log" aria-live="polite" className="h-[25rem] overflow-y-auto px-3 py-2 text-[0.95rem] [overflow-anchor:none]">
         {(page.hasMore || page.loading || page.failed) && (
           <div className="flex min-h-9 items-center justify-center gap-2 pb-2 text-xs font-bold text-ash" aria-live="polite">
             {page.loading ? t.lobby.chatLoading : page.failed ? <><span>{t.lobby.chatLoadFailed}</span><button type="button" onClick={() => void loadMore()} className="underline underline-offset-2 hover:text-paper">{t.error.retry}</button></> : <button type="button" onClick={() => void loadMore()} className="underline underline-offset-2 hover:text-paper">{t.lobby.chatLoadMore}</button>}
@@ -86,6 +86,12 @@ function ChatSession({
             return (
               <p key={m.key} data-chat-key={m.key} className={cn("break-words py-0.5 leading-snug", m.ref && !bancho && "-mx-3 border-l-2 border-balkan-deep bg-balkan/20 px-3")}>
                 <span className="num mr-2 text-xs text-ash">{new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                {side && !bancho && (
+                  <span className="mr-1 inline-flex align-middle" title={t.lobby.side[side]}>
+                    <span className={cn("size-1.5", side === "red" ? "rotate-45 bg-crimson-hi" : "rounded-full bg-azure-hi")} aria-hidden />
+                    <span className="sr-only">{t.lobby.side[side]}</span>
+                  </span>
+                )}
                 <span className={cn("font-display font-black", bancho ? "text-gold-hi" : m.ref ? "text-balkan-hi" : side === "red" ? "text-crimson-hi" : side === "blue" ? "text-azure-hi" : "text-paper")}>{m.from.replace(/_/g, " ")}</span>
                 <span className={cn("ml-2", bancho ? "text-paper/70" : m.flagged ? "text-rose-hi" : "text-paper")}>{m.text}</span>
               </p>
@@ -113,13 +119,13 @@ function ChatSession({
           autoComplete="off"
           disabled={disabled}
           placeholder={readOnly ? t.lobby.sayPlayer : t.lobby.say}
-          className="adm-bare min-w-0 flex-1 border-0 bg-transparent px-4 py-2 text-[0.95rem] outline-none placeholder:text-ash"
+          className="adm-bare min-w-0 flex-1 border-0 bg-transparent px-4 py-2 text-base outline-none placeholder:text-ash"
         />
         </span>
         <button
           type="submit"
           disabled={disabled || busy || !!left || !text.trim()}
-          className="group/send relative isolate inline-flex min-h-8 min-w-20 items-center justify-center px-3 text-xs font-display font-bold text-on-fill transition-colors hover:text-ink disabled:opacity-50"
+          className="group/send relative isolate inline-flex min-h-8 min-w-20 items-center max-sm:min-h-11 justify-center px-3 text-xs font-display font-bold text-on-fill transition-colors hover:text-ink disabled:opacity-50"
         >
           <SlantBg className="border border-balkan bg-balkan transition-colors group-hover/send:bg-paper" />
           <span className="inline-flex items-center gap-1.5">{left ? <span className="num">{left}s</span> : <><Send className="size-3.5" /> {t.lobby.send}</>}</span>

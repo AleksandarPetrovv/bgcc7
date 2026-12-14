@@ -98,7 +98,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
     return (
       <div className="min-w-0 bg-coal">
         <div className="flex items-center gap-2 border-b border-line px-3 py-1.5" style={{ boxShadow: `inset 0 2px 0 ${LOBBY_TEAM[want]}` }}>
-          <span className="text-[0.62rem] font-display font-bold" style={{ color: TEAM_HI[want] }}>
+          <span className="text-[max(11px,0.7rem)] font-display font-bold" style={{ color: TEAM_HI[want] }}>
             {t.lobby.side[want]}
           </span>
           <span className="min-w-0 truncate text-xs font-display font-black text-paper">{teamNames[side - 1]}</span>
@@ -110,19 +110,19 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
               <li key={s.name} className={cn("flex min-h-10 items-center gap-2 px-3 py-1.5", !ok && "shadow-[inset_3px_0_0_var(--gold-deep)] bg-gold/15")}>
                 <span className="min-w-0 flex-1 truncate text-sm font-display font-black">{s.name}</span>
                 {ok ? (
-                  <span className="inline-flex items-center gap-1 text-[0.6rem] font-display font-bold text-ash">
+                  <span className="inline-flex items-center gap-1 text-[max(11px,0.7rem)] font-display font-bold text-ash">
                     <span className="size-1.5 rotate-45" style={{ background: LOBBY_TEAM[want] }} aria-hidden />
                     {t.lobby.side[want]}
                   </span>
                 ) : (
                   <>
-                    <span className="text-[0.62rem] font-display font-bold text-gold-hi">{t.lobby.onWrong(s.team ? t.lobby.side[s.team] : "–", t.lobby.side[want])}</span>
+                    <span className="text-[max(11px,0.7rem)] font-display font-bold text-gold-hi">{t.lobby.onWrong(s.team ? t.lobby.side[s.team] : "–", t.lobby.side[want])}</span>
                     {!readOnly && (
                       <button
                         type="button"
                         disabled={pending || offline}
                         onClick={() => run({ act: "team", slot: i, team: want })}
-                        className="group/mv relative isolate inline-flex h-7 items-center px-2 text-[0.62rem] font-display font-bold text-white disabled:opacity-50"
+                        className="group/mv relative isolate inline-flex h-7 items-center px-2 text-[max(11px,0.7rem)] font-display font-bold text-white disabled:opacity-50 max-sm:h-11"
                       >
                         <SlantBg className="border transition-[filter] group-hover/mv:brightness-125" style={{ background: LOBBY_TEAM[want], borderColor: LOBBY_TEAM[want] }} />
                         <span>{t.lobby.moveTo(t.lobby.side[want])}</span>
@@ -158,14 +158,14 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
             <span className="absolute inset-y-0 left-0 w-1" style={{ background: s.team ? LOBBY_TEAM[s.team] : "var(--line)" }} />
             <span className="flex min-w-0 flex-1 flex-col gap-1.5">
               <span className="flex min-w-0 items-baseline gap-2">
-                <span className="num w-4 shrink-0 text-[0.7rem] font-display font-black text-ash">{i + 1}</span>
+                <span className="num w-4 shrink-0 text-[max(11px,0.7rem)] font-display font-black text-ash">{i + 1}</span>
                 <span className={cn("min-w-0 truncate text-sm font-display font-black", s.team === "red" ? "text-crimson-hi" : s.team === "blue" ? "text-azure-hi" : "text-ash")}>{s.name}</span>
               </span>
               <span className="flex flex-col items-start gap-1.5 pl-6">
               <span className="flex min-w-0 flex-wrap items-center gap-1">
                 <span
                   className={cn(
-                    "relative isolate inline-flex items-center whitespace-nowrap px-1.5 text-[0.6rem] font-display font-bold leading-4",
+                    "relative isolate inline-flex items-center whitespace-nowrap px-1.5 text-[max(11px,0.7rem)] font-display font-bold leading-4",
                     s.ready === "ready" ? "text-on-fill" : s.ready === "nomap" ? "text-rose-hi" : "text-ash",
                   )}
                 >
@@ -178,13 +178,13 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
                 {v.freemod && (
                   <>
                     {!s.mods.includes("NF") && (
-                      <span title={t.lobby.noNf} className="relative isolate px-1.5 text-[0.6rem] font-display font-black leading-4 text-paper/50">
+                      <span title={t.lobby.noNf} className="relative isolate px-1.5 text-[max(11px,0.7rem)] font-display font-black leading-4 text-ash">
                         <SlantBg className="border border-paper/40" />
                         <span className="inline-block line-through decoration-rose-hi decoration-2">NF</span>
                       </span>
                     )}
                     {s.mods.map((m) => (
-                      <span key={m} className="relative isolate px-1.5 text-[0.6rem] font-display font-black leading-4" style={{ color: modC(m) }}>
+                      <span key={m} className="relative isolate px-1.5 text-[max(11px,0.7rem)] font-display font-black leading-4" style={{ color: modC(m) }}>
                         <SlantBg className="border" style={{ borderColor: modC(m) }} />
                         <span className="inline-block">{m}</span>
                       </span>
@@ -193,7 +193,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
                 )}
               </span>
             {!readOnly && (
-              <span className="relative flex shrink-0 items-center gap-1">
+              <span className="relative flex shrink-0 flex-wrap items-center gap-1 max-sm:gap-2">
                 <IconBtn
                   title={t.lobby.swapTeam}
                   disabled={pending || offline}
@@ -235,7 +235,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
                             setPicking(null);
                             run({ act: "move", slot: i, to: k });
                           }}
-                          className="group/to num relative isolate inline-flex h-7 min-w-8 max-w-48 items-center px-2.5 text-xs font-display font-black text-paper transition-colors hover:text-ink"
+                          className="group/to num relative isolate inline-flex h-7 min-w-8 max-w-48 items-center max-sm:h-11 max-sm:min-w-11 px-2.5 text-xs font-display font-black text-paper transition-colors hover:text-ink"
                         >
                           <SlantBg className="border border-line bg-ink shadow-[3px_3px_0_0_color-mix(in_srgb,var(--rose-deep)_45%,transparent)] transition-colors group-hover/to:border-paper group-hover/to:bg-paper" />
                           <span className="inline-flex min-w-0 items-center gap-1.5">
@@ -254,9 +254,9 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
           </>
         ) : (
           <>
-            <span className="num w-4 text-[0.7rem] font-display font-black text-ash">{i + 1}</span>
+            <span className="num w-4 text-[max(11px,0.7rem)] font-display font-black text-ash">{i + 1}</span>
             <span className="flex-1">
-              <span className={cn("relative isolate inline-flex px-1.5 text-[0.6rem] font-display font-bold leading-4", locked ? "text-ash/70" : "text-ash/60")}>
+              <span className={cn("relative isolate inline-flex px-1.5 text-[max(11px,0.7rem)] font-display font-bold leading-4", "text-ash")}>
                 <SlantBg className={cn("border", locked ? "border-dashed border-line" : "border-line/70")} />
                 <span className="inline-flex items-center gap-1">
                   {locked && <Lock className="size-3" />}
@@ -285,7 +285,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
         <span className="heading-slam text-lg">{t.lobby.title}</span>
         {(() => {
-          const cls = "group/st num relative isolate inline-flex min-h-6 items-center px-2 text-[0.7rem] font-display font-bold text-paper";
+          const cls = "group/st num relative isolate inline-flex min-h-7 items-center px-2 text-[max(11px,0.7rem)] font-display font-bold text-paper";
           const body = (
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               {open ? (v.bot === "online" ? <CircleDot className="size-3" /> : <RefreshCw className="size-3 animate-spin" />) : v.bot === "off" ? <Unplug className="size-3" /> : <CircleDashed className="size-3" />}
@@ -310,7 +310,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
             type="button"
             onClick={() => navigator.clipboard.writeText(v.password).then(() => setCopied(true)).catch(() => {})}
             onMouseLeave={() => setCopied(false)}
-            className="num inline-flex items-center gap-1 text-xs font-display font-black text-ash hover:text-paper"
+            className="num inline-flex min-h-7 items-center gap-1 text-xs font-display font-black text-ash hover:text-paper max-sm:min-h-11"
             title={t.lobby.password}
           >
             {t.lobby.password} <span className="text-paper">{v.password}</span> {copied ? <Check className="size-3 text-balkan-hi" /> : <Copy className="size-3" />}
@@ -318,7 +318,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
         )}
         {err && <span className="text-xs font-black text-rose-hi">{t.lobby.failWhy[err] ?? t.lobby.failed}</span>}
         {v.past.length > 0 && (
-          <span className="num order-last flex basis-full flex-wrap items-center gap-x-2 text-[0.7rem] font-display font-bold text-ash/70">
+          <span className="num order-last flex basis-full flex-wrap items-center gap-x-2 text-[max(11px,0.7rem)] font-display font-bold text-ash">
             {t.lobby.earlier}
             {v.past.map((mp) => (
               <a key={mp} href={osuMp(mp)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-paper">
@@ -406,7 +406,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
                     type="button"
                     disabled={pending || offline}
                     onClick={fixAll}
-                    className="group/fix relative isolate ml-auto inline-flex h-8 items-center px-3 text-xs font-display font-bold text-on-fill transition-colors hover:text-ink disabled:opacity-50"
+                    className="group/fix relative isolate ml-auto inline-flex h-8 items-center px-3 max-sm:h-11 text-xs font-display font-bold text-on-fill transition-colors hover:text-ink disabled:opacity-50"
                   >
                     <SlantBg className="border border-gold bg-gold transition-colors group-hover/fix:bg-paper" />
                     <span>{t.lobby.fixAll}</span>
@@ -419,7 +419,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
               {sideCol(2)}
               {strangers.length > 0 && (
                 <div className="col-span-2 flex flex-wrap items-center gap-2 bg-coal px-3 py-1.5">
-                  <span className="text-[0.62rem] font-display font-bold text-rose-hi">{t.lobby.notInMatch}</span>
+                  <span className="text-[max(11px,0.7rem)] font-display font-bold text-rose-hi">{t.lobby.notInMatch}</span>
                   {strangers.map((s) => (
                     <span key={s.name} className="text-xs font-display font-black text-paper/80">
                       {s.name}
@@ -445,7 +445,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={map.cover} alt="" className="absolute inset-0 size-full object-cover opacity-20" />
                 )}
-                <span className="relative text-[0.65rem] font-display font-bold text-ash">{v.playing ? t.lobby.playing : t.lobby.map}</span>
+                <span className="relative text-[max(11px,0.7rem)] font-display font-bold text-ash">{v.playing ? t.lobby.playing : t.lobby.map}</span>
                 {map && (
                   <span className="heading-slam relative text-2xl" style={{ color: modHi(slotColor(map.slot)) }}>
                     {map.slot}
@@ -456,7 +456,7 @@ export function LobbyPanel({ slug, maps, onOpen, readOnly: viewOnly, streams = f
                 </span>
                 <span className="relative mt-1.5 flex flex-wrap gap-1">
                   {(v.freemod ? [...v.mods, "FM"] : v.mods.length ? v.mods : ["NM"]).map((m) => (
-                    <span key={m} className="relative isolate px-1.5 text-[0.7rem] font-display font-black leading-5" style={{ color: modC(m) }}>
+                    <span key={m} className="relative isolate px-1.5 text-[max(11px,0.7rem)] font-display font-black leading-5" style={{ color: modC(m) }}>
                       <SlantBg className="border" style={{ borderColor: modC(m) }} />
                       <span className="inline-block">{m}</span>
                     </span>

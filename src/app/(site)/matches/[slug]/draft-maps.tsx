@@ -150,7 +150,7 @@ export function MapGrid({
                         <motion.span
                           initial={{ scaleX: 0 }}
                           animate={{ scaleX: 1 }}
-                          className="absolute inset-x-0 bottom-0 flex h-5 origin-left items-center gap-1 pl-3 text-[0.6rem] font-display font-bold text-white"
+                          className="absolute inset-x-0 bottom-0 flex h-6 origin-left items-center gap-1 pl-3 text-[max(11px,0.7rem)] font-display font-bold text-white"
                           style={{ background: TEAM[u.winner].c }}
                         >
                           <Crown className="size-3 fill-current" /> {t.draft.won(name(u.winner))}
@@ -160,38 +160,28 @@ export function MapGrid({
                         {u && !tbu && (
                           <motion.span
                             key={u.kind}
-                            initial={{
-                              scale: 2.4,
-                              opacity: 0,
-                              rotate: u.kind === "ban" ? -30 : 20,
-                            }}
-                            animate={{
-                              scale: 1,
-                              opacity: 1,
-                              rotate: 0,
-                            }}
-                            exit={{ opacity: 0, scale: 0.6 }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 420,
-                              damping: 17,
-                            }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
                             className="pointer-events-none absolute right-3 top-1/2 isolate -translate-y-1/2 px-2 py-0.5 text-center font-display font-bold leading-none"
                             style={{ color: col.hi }}
                           >
-                            <span
+                            <motion.span
+                              initial={{ scale: 2.4, rotate: u.kind === "ban" ? -30 : 20 }}
+                              animate={{ scale: 1, rotate: u.kind === "ban" ? -3 : 2 }}
+                              transition={{ type: "spring", stiffness: 420, damping: 17 }}
                               className="absolute inset-0 -z-10 border-[3px]"
                               style={{
                                 borderColor: col.c,
                                 background: "color-mix(in srgb, var(--ink) 80%, transparent)",
-                                rotate: u.kind === "ban" ? "-3deg" : "2deg",
                               }}
                               aria-hidden
                             />
                             <span className="block text-base tracking-wider sm:text-lg">
                               {u.kind === "ban" ? t.draft.banned : u.slot === TB ? t.draft.tiebreaker : t.draft.pick(u.n)}
                             </span>
-                            {u.kind === "pick" && <span className="block max-w-28 truncate text-[0.55rem] tracking-wide text-paper/80">{name(u.team)}</span>}
+                            {u.kind === "pick" && <span className="block max-w-28 truncate text-[max(11px,0.7rem)] tracking-wide text-paper">{name(u.team)}</span>}
                           </motion.span>
                         )}
                       </AnimatePresence>
@@ -219,7 +209,7 @@ export function MapGrid({
                         className="group absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
                       >
                         <span className="relative isolate inline-flex h-8 w-12 items-center justify-center text-white transition-[translate] duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
-                          <SlantBg className="border border-rose bg-rose shadow-[3px_3px_0_0_var(--rose-deep)] transition-[background-color,box-shadow] duration-200 group-hover:bg-rose-hi group-hover:shadow-[5px_5px_0_0_var(--rose-deep)]" />
+                          <SlantBg className="border border-rose bg-rose-fill shadow-[3px_3px_0_0_var(--rose-deep)] transition-[background-color,box-shadow] duration-200 group-hover:bg-rose-hi group-hover:shadow-[5px_5px_0_0_var(--rose-deep)]" />
                           {admin ? <Settings className="size-[18px]" /> : <Eye className="size-[18px]" />}
                         </span>
                       </motion.button>

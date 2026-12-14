@@ -121,7 +121,7 @@ export function TimerDock({
         <SlantBg className="overflow-hidden border-2 bg-ink/95 backdrop-blur" style={{ borderColor: c, boxShadow: `6px 6px 0 0 ${deep}, 0 0 40px -10px ${c}` }} />
         <div className="flex items-center gap-4">
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="flex items-center gap-1.5 text-[0.65rem] font-display font-bold" style={{ color: hi }}>
+            <span className="flex items-center gap-1.5 text-[max(11px,0.7rem)] font-display font-bold" style={{ color: hi }}>
               {pause && <Pause className="size-3.5" />}
               <span className="truncate">{label}</span>
             </span>
@@ -213,7 +213,7 @@ export function WinnerPopup({
                   <span className="absolute -right-4 -top-4 size-16 rotate-45 bg-white/10 transition-transform duration-300 group-hover:scale-150" />
                 </span>
                 <span className="relative flex max-w-full flex-col items-center gap-1">
-                  <span className="text-[0.65rem] font-display font-bold text-white/70">{s === 1 ? t.draft.red : t.draft.blue}</span>
+                  <span className="text-[max(11px,0.7rem)] font-display font-bold text-white/70">{s === 1 ? t.draft.red : t.draft.blue}</span>
                   <span className="line-clamp-2 max-w-full break-words text-sm font-display font-black leading-tight sm:text-base">{teams[s - 1]}</span>
                   {busy === s && <Waiting />}
                 </span>
@@ -291,7 +291,7 @@ export function ResetPopup({ lobby, busy, onCancel, onReset }: { lobby: boolean;
               onClick={() => onReset(true)}
               className="relative isolate flex min-h-12 items-center px-5 text-left font-display font-bold text-white disabled:opacity-60"
             >
-              <SlantBg className="-skew-x-6 bg-rose shadow-[5px_5px_0_0_var(--rose-deep)]" />
+              <SlantBg className="-skew-x-6 bg-rose-fill shadow-[5px_5px_0_0_var(--rose-deep)]" />
               <span className="inline-flex items-center gap-2">
                 <DoorClosed className="size-4" /> {t.draft.resetClose}
               </span>
@@ -308,7 +308,7 @@ export function ResetPopup({ lobby, busy, onCancel, onReset }: { lobby: boolean;
               lobby ? "text-rose-hi" : "text-white",
             )}
           >
-            <SlantBg className={cn("-skew-x-6", lobby ? "border border-rose group-hover/rs:bg-rose/10" : "bg-rose shadow-[5px_5px_0_0_var(--rose-deep)]")} />
+            <SlantBg className={cn("-skew-x-6", lobby ? "border border-rose group-hover/rs:bg-rose/10" : "bg-rose-fill shadow-[5px_5px_0_0_var(--rose-deep)]")} />
             <span className="inline-flex items-center gap-2">
               <RotateCcw className="size-4" /> {lobby ? t.draft.resetKeep : t.draft.reset}
             </span>

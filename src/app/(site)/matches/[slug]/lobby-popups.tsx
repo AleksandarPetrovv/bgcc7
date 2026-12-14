@@ -18,7 +18,7 @@ export async function lobbyPost(slug: string, body: Record<string, unknown>) {
 
 export function IconBtn({ children, className, slant, slantStyle, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { slant?: string; slantStyle?: React.CSSProperties }) {
   return (
-    <button type="button" {...p} className={cn("group/ib relative isolate inline-flex h-7 w-8 items-center justify-center text-ash transition-colors hover:text-paper disabled:opacity-40", className)}>
+    <button type="button" {...p} className={cn("group/ib relative isolate inline-flex h-7 w-8 items-center max-sm:size-11 justify-center text-ash transition-colors hover:text-paper disabled:opacity-40", className)}>
       <SlantBg className={cn("border border-line transition-colors group-hover/ib:border-paper", slant)} style={slantStyle} />
       <span className="inline-flex">{children}</span>
     </button>
@@ -37,7 +37,7 @@ export function Btn({ onClick, disabled, tone = "line", wide, children }: { onCl
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={cn("group/btn relative isolate inline-flex min-h-8 min-w-0 items-center px-3 text-[0.62rem] font-display font-bold transition-colors disabled:opacity-50 sm:text-xs", wide && "justify-center px-1.5", cls[0])}
+      className={cn("group/btn relative isolate inline-flex min-h-8 min-w-0 items-center px-3 text-[max(11px,0.7rem)] font-display font-bold transition-colors disabled:opacity-50 max-sm:min-h-11 sm:text-xs", wide && "justify-center px-1.5", cls[0])}
     >
       <SlantBg className={cn("border transition-colors", cls[1])} />
       <span className="inline-flex min-w-0 items-center gap-1 whitespace-nowrap max-sm:[&>svg]:size-3 [&>svg]:shrink-0 sm:gap-1.5">{children}</span>
@@ -178,7 +178,7 @@ export function LobbyHelp({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
         <div className="mt-7 border-t border-line pt-5">
-          <div className="text-[0.7rem] font-display font-bold text-ash">{t.lobby.helpExtra}</div>
+          <div className="text-[max(11px,0.7rem)] font-display font-bold text-ash">{t.lobby.helpExtra}</div>
           <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
             {t.lobby.helpCmds.map(([cmd, what]) => (
               <li key={cmd} className="flex flex-col gap-0.5">
@@ -219,7 +219,7 @@ export function LobbyAsk({ kind, warn = [], onCancel, onGo }: { kind: "start" | 
       )}
       {kind === "start" && (
         <div className="mt-5">
-          <div className="text-[0.65rem] font-display font-bold text-ash">{t.lobby.startIn}</div>
+          <div className="text-[max(11px,0.7rem)] font-display font-bold text-ash">{t.lobby.startIn}</div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {[0, 5, 10, 15, 30].map((s) => (
               <button
@@ -230,7 +230,7 @@ export function LobbyAsk({ kind, warn = [], onCancel, onGo }: { kind: "start" | 
                   setCustom("");
                 }}
                 className={cn(
-                  "group/sec num relative isolate min-h-9 min-w-12 px-2.5 text-sm font-display font-black transition-colors",
+                  "group/sec num relative isolate min-h-9 min-w-12 px-2.5 max-sm:min-h-11 text-sm font-display font-black transition-colors",
                   !custom && secs === s ? "text-on-fill" : "text-paper",
                 )}
               >
@@ -238,14 +238,14 @@ export function LobbyAsk({ kind, warn = [], onCancel, onGo }: { kind: "start" | 
                 <span className="inline-block">{s ? `${s}s` : t.lobby.now}</span>
               </button>
             ))}
-            <span className="group/in relative isolate flex min-h-9 w-20">
+            <span className="group/in relative isolate flex min-h-9 w-20 max-sm:min-h-11">
               <SlantBg className={cn("border bg-field", custom ? "border-balkan" : "border-line group-focus-within/in:border-paper")} />
               <input
                 value={custom}
                 onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 3))}
                 inputMode="numeric"
                 placeholder={t.lobby.secs}
-                className="adm-bare num w-full min-w-0 border-0 bg-transparent px-2 text-sm outline-none placeholder:text-ash"
+                className="adm-bare num w-full min-w-0 border-0 bg-transparent px-2 text-base outline-none placeholder:text-ash"
               />
             </span>
           </div>
@@ -265,7 +265,7 @@ export function LobbyAsk({ kind, warn = [], onCancel, onGo }: { kind: "start" | 
             {kind === "start" && <span className="num normal-case">{pickSecs ? `· ${pickSecs}s` : `· ${t.lobby.now}`}</span>}
           </span>
         </motion.button>
-        <button type="button" onClick={onCancel} className="mt-1 text-xs font-display font-bold text-ash hover:text-paper">
+        <button type="button" onClick={onCancel} className="mt-1 min-h-11 text-xs font-display font-bold text-ash hover:text-paper">
           {t.draft.cancel}
         </button>
       </div>

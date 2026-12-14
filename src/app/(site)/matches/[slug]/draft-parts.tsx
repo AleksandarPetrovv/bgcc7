@@ -6,7 +6,7 @@ import { Ban, CircleHelp, Crown, Dices, Lock, Pause, Play, Redo2, RotateCcw, Swo
 import { useDict } from "@/components/site/lang";
 import { EASE } from "@/lib/ease";
 import { plan, ROLL_SPIN_MS, type DraftStep, type DraftUndo, type DraftView, type Side, type Turn } from "@/lib/draft";
-import { cn } from "@/lib/utils";
+import { cn, SCROLL_FOCUS } from "@/lib/utils";
 import { SlantBg } from "@/components/site/slant";
 import { Pfp } from "@/components/site/pfp";
 import { GOLD, TEAM, tint } from "@/lib/theme";
@@ -144,7 +144,7 @@ export function AdminBar({
   const t = useDict();
   const stepText = (u: DraftUndo) =>
     u.kind === "winner" ? t.draft.stepWin(u.slot) : u.kind === "step" ? (u.step.skip ? t.draft.stepSkip : t.draft.stepDo(u.step.kind, u.step.slot)) : u.kind === "choice" ? t.draft.stepChoice : t.draft.stepRolls;
-  const btn = "group relative isolate inline-flex min-h-8 items-center gap-1.5 px-3 text-xs font-display font-bold disabled:opacity-50";
+  const btn = "group relative isolate inline-flex min-h-8 items-center gap-1.5 px-3 max-sm:min-h-11 text-xs font-display font-bold disabled:opacity-50";
   const sk = (c: string) => <SlantBg className={cn("border", c)} />;
   const idle = "border-line group-hover:border-rose";
   return (
@@ -153,7 +153,7 @@ export function AdminBar({
       animate={{ opacity: 1, y: 0 }}
       className="mb-5 flex flex-wrap items-center justify-center gap-2 border border-dashed border-line bg-coal/80 px-3 py-2 text-xs font-display font-bold"
     >
-      <div className="flex justify-center gap-1 max-sm:basis-full sm:flex-1 sm:justify-start">
+      <div className="flex justify-center gap-2 max-sm:basis-full sm:flex-1 sm:justify-start">
         {([1, 2] as const).map((s) => (
           <button
             key={s}
@@ -252,7 +252,7 @@ export function TeamsHeader({ teams, turn, me, score }: { teams: [TeamInfo, Team
                 className="relative isolate inline-flex shrink-0 items-center px-2 py-0.5 text-white"
               >
                 <SlantBg style={{ background: TEAM[s].c }} />
-                <span className="inline-flex items-center gap-1 text-[0.6rem] font-display font-bold sm:text-[0.65rem]">
+                <span className="inline-flex items-center gap-1 text-[max(11px,0.7rem)] font-display font-bold sm:text-[max(11px,0.7rem)]">
                   <span className="anim-twinkle" aria-hidden>
                     ✦
                   </span>
@@ -411,7 +411,7 @@ export function Sequence({ d, turn }: { d: DraftView; turn: Turn }) {
   const firstOpen = seq.findIndex((x) => !x.step);
   return (
     <section className="mt-6">
-      <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+      <div tabIndex={0} role="region" aria-label={t.common.draftOrder} className={cn("-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0", SCROLL_FOCUS)}>
         <ol className="flex w-max items-stretch gap-1.5">
           {seq.map((x, i) => {
             const now = i === firstOpen && (turn.kind === "ban" || turn.kind === "pick");
@@ -441,8 +441,8 @@ export function Sequence({ d, turn }: { d: DraftView; turn: Turn }) {
                 {now && <SlantBg className="dr-glow inset-[2px]" style={{ background: tint(TEAM[x.team].c, 20) }} />}
                 <span
                   className={cn(
-                    "relative text-[0.6rem] font-display font-bold",
-                    x.step && !x.step.skip && x.kind === "pick" ? "text-white/80" : TEAM[x.team].text,
+                    "relative text-[max(11px,0.7rem)] font-display font-bold",
+                    x.step && !x.step.skip && x.kind === "pick" ? "text-white" : TEAM[x.team].text,
                   )}
                 >
                   {x.kind === "ban" ? <Ban className="inline size-3" /> : <Swords className="inline size-3" />}
@@ -450,7 +450,7 @@ export function Sequence({ d, turn }: { d: DraftView; turn: Turn }) {
                 <span
                   className={cn(
                     "num relative text-base font-display font-black leading-tight",
-                    x.step?.skip ? "text-ash" : x.step ? (x.kind === "ban" ? "text-paper/60 line-through" : "text-white") : "text-ash/60",
+                    x.step?.skip ? "text-ash" : x.step ? (x.kind === "ban" ? "text-paper line-through" : "text-white") : "text-ash",
                   )}
                 >
                   {x.step?.skip ? <TimerOff className="my-0.5 inline size-4" /> : (x.step?.slot ?? "?")}

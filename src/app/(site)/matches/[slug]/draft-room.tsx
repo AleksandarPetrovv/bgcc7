@@ -369,10 +369,10 @@ export function DraftRoom({
               type="button"
               onClick={() => setAsk(unscored.slot)}
               title={t.draft.whoWonHint}
-              className="group relative isolate inline-flex min-h-8 items-center px-3 text-gold-hi"
+              className="group relative isolate inline-flex min-h-8 items-center px-3 text-gold-hi max-sm:min-h-11"
             >
               <SlantBg className="border border-dashed border-gold-deep/60 bg-gold/10 transition-colors group-hover:border-gold-deep group-hover:bg-gold/25" />
-              <span className="flex items-center gap-1.5 text-[0.7rem] font-display font-bold">
+              <span className="flex items-center gap-1.5 text-[max(11px,0.7rem)] font-display font-bold">
                 <Crown className="size-3.5" />
                 {t.draft.whoWonSlot(unscored.slot)}
               </span>
