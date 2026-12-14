@@ -30,7 +30,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
               {t.error.retry}
             </button>
             <Link href="/" className="relative isolate border border-transparent px-5 py-2.5 font-display font-bold">
-              <SlantBg className="-inset-px border border-paper/40" />
+              <SlantBg className="-inset-px border border-line-strong" />
               {t.notFound.home}
             </Link>
           </div>

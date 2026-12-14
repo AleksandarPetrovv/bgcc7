@@ -43,10 +43,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       {meCss && <style dangerouslySetInnerHTML={{ __html: meCss }} />}
+      <a href="#main" className="sr-only z-[70] bg-paper px-4 py-2.5 font-display text-sm font-bold text-ink focus:not-sr-only focus:fixed focus:left-2 focus:top-2">
+        {dict.nav.skip}
+      </a>
       <Backdrop />
       <SiteNav user={user} nav={buildNav(vis.sections, vis.staff, vis.off, !!sched?.show).filter((n) => !(viewer?.noPage && n.key === "me"))} register={regOpen(settings, vis.sections)} live={live} captain={captain} match={match} sched={sched} bell={bell} />
       <TournamentProvider teams={teams} matches={matches} edition={currentEdition()}>
-        <main className="flex-1">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       </TournamentProvider>
       <SiteFooter edition={currentEdition()} />
       <Flash />
