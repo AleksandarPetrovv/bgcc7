@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMeta } from "@/lib/page-meta";
 import { ExternalLink, Mic, User, Video } from "lucide-react";
 import { Container, SubHeading, Tag } from "@/components/site/page";
@@ -40,11 +41,11 @@ export default async function Streams() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr] 2xl:grid-cols-[minmax(0,1fr)_28rem] 2xl:gap-10">
         <div className="relative">
           {live?.viewers != null && (
-            <span className="in-pop num absolute -top-6 right-0 flex items-center gap-1 text-sm text-rose-hi" style={{ "--d": "0.9s" } as React.CSSProperties} title={t.home.live}>
-              <User className="size-4" /> {live.viewers}
+            <span className="in-pop num absolute -top-6 right-0 flex items-center gap-1 text-sm text-rose-hi" style={{ "--d": "0.9s" } as React.CSSProperties}>
+              <User className="size-4" aria-hidden /> {live.viewers} {t.streams.watching}
             </span>
           )}
-          <div className="in-wipe aspect-video overflow-hidden border border-line bg-coal" style={{ "--d": "0.15s" } as React.CSSProperties}>
+          <div className={`in-wipe aspect-video overflow-hidden border border-line bg-coal${live ? "" : " max-[379px]:aspect-auto"}`} style={{ "--d": "0.15s" } as React.CSSProperties}>
             {live ? <TwitchEmbed title={t.streams.title} /> : <Offline t={t} next={next} />}
           </div>
           <div className="in-up mt-4 flex flex-wrap items-center justify-end gap-3" style={{ "--d": "0.7s" } as React.CSSProperties}>
@@ -59,7 +60,12 @@ export default async function Streams() {
             <SubHeading>{t.streams.schedule}</SubHeading>
           </div>
           <div>
-            {upcoming.length === 0 && <p className="in-right py-4 text-sm text-ash" style={{ "--d": "0.35s" } as React.CSSProperties}>{t.streams.noUpcoming}</p>}
+            {upcoming.length === 0 && (
+              <div className="in-right py-4" style={{ "--d": "0.35s" } as React.CSSProperties}>
+                <p className="text-sm text-ash">{t.streams.noUpcoming}</p>
+                <Link href="/matches" className="mt-2 inline-block py-2 text-sm font-display font-bold text-rose-hi hover:text-paper">{t.streams.allMatches}</Link>
+              </div>
+            )}
             {upcoming.map((m, i) => {
               const a = teamById(m.team1.id);
               const b = teamById(m.team2.id);
@@ -100,7 +106,7 @@ export default async function Streams() {
 
 function Offline({ t, next }: { t: Dict; next: { round: string; at: string; a?: Team; b?: Team } | null }) {
   return (
-    <div className="relative flex size-full flex-col justify-between p-5 sm:p-8">
+    <div className="relative flex size-full flex-col justify-between gap-4 p-5 sm:p-8">
       {next && (
         <div className="absolute inset-0 grid grid-cols-2 opacity-15 grayscale" aria-hidden>
           {[next.a, next.b].map((x, i) => (
@@ -117,10 +123,10 @@ function Offline({ t, next }: { t: Dict; next: { round: string; at: string; a?: 
         <div className="relative">
           <div className="text-xs font-display font-bold text-paper/70">{t.streams.nextUp}</div>
           <div className="mt-1 text-sm font-display font-bold text-rose-hi">{next.round}</div>
-          <div className="heading-slam mt-2 flex flex-wrap items-baseline gap-x-3 text-[clamp(1.5rem,4vw,3rem)] leading-none">
-            <span>{next.a?.name}</span>
+          <div className="heading-slam mt-2 flex flex-wrap items-baseline gap-x-3 text-[clamp(min(1.5rem,6.5vw),4vw,3rem)] leading-none">
+            <span className="max-w-full break-words">{next.a?.name}</span>
             <span className="text-rose-hi">{t.common.vs}</span>
-            <span>{next.b?.name}</span>
+            <span className="max-w-full break-words">{next.b?.name}</span>
           </div>
           <Countdown to={next.at} />
         </div>

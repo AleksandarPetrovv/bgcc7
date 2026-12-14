@@ -1,4 +1,5 @@
 import { pageMeta } from "@/lib/page-meta";
+import Link from "next/link";
 import { Play } from "lucide-react";
 import { Container } from "@/components/site/page";
 import { PageTitle } from "@/components/site/page-title";
@@ -20,7 +21,12 @@ export default async function Vods() {
   return (
     <Container plain>
       <PageTitle mark="camera">{t.streams.vods}</PageTitle>
-      {played.length === 0 && <p className="py-10 text-center text-ash">{t.streams.noVods}</p>}
+      {played.length === 0 && (
+        <div className="py-10 text-center">
+          <p className="text-ash">{t.streams.noVods}</p>
+          <Link href="/streams" className="mt-2 inline-block py-2 font-display font-bold text-rose-hi hover:text-paper">{t.streams.watchLive}</Link>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {played.map((m, i) => {
           const a = teamById(m.team1.id);
@@ -37,7 +43,7 @@ export default async function Vods() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={b?.image} alt="" className="in-right size-16 rounded-full object-cover" style={{ "--d": "0.35s" } as React.CSSProperties} />
                 </div>
-                <span className="absolute inset-0 flex items-center justify-center bg-ink/50 opacity-0 transition group-hover:opacity-100">
+                <span className="absolute inset-0 flex items-center justify-center bg-ink/50 opacity-0 transition group-hover:opacity-100 pointer-coarse:opacity-100">
                   <Play className="size-12 fill-paper text-paper" />
                 </span>
               </div>
