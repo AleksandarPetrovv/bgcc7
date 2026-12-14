@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Reorder, useDragControls } from "motion/react";
-import { SortableList } from "@/components/admin/sortable-list";
+import { ReorderHandle, SortableList } from "@/components/admin/sortable-list";
 import { Check, GripVertical, Lock, TriangleAlert } from "lucide-react";
 import { ROLE_ICON } from "@/lib/role-icons";
 import { ActionForm } from "@/components/admin/form";
@@ -40,16 +40,16 @@ function Row({ s, i, onDrop }: { s: StaffRow; i: number; onDrop: () => void }) {
     >
       <RuleDiamond />
       <div className="flex items-center gap-3 border-b border-line py-3">
-        <button
-          type="button"
-          onPointerDown={(e) => controls.start(e)}
-          aria-label={t.admin.dragHint}
+        <ReorderHandle
+          controls={controls}
+          i={i}
+          name={s.username}
           title={t.admin.dragHint}
-          data-cascade
-          className="in-left cursor-grab touch-none p-1 text-ash transition-colors hover:text-paper active:cursor-grabbing"
+          cascade
+          className="in-left grid size-11 shrink-0 cursor-grab touch-none place-items-center text-ash transition-colors hover:text-paper active:cursor-grabbing sm:size-8"
         >
           <GripVertical className="size-4" />
-        </button>
+        </ReorderHandle>
         <span data-cascade className="in-drop num w-6 text-center text-lg text-ash">
           {i + 1}
         </span>
@@ -108,7 +108,6 @@ function PermPicker({ initial }: { initial: string[] }) {
                 "in-pop group/perm relative isolate flex h-10 items-center px-3 transition-[color,opacity] duration-200",
                 checked ? "text-white" : "text-ash",
                 blocked ? "cursor-not-allowed" : "cursor-pointer",
-                blocked && !checked && "opacity-35",
                 !blocked && !checked && "hover:text-paper",
               )}
             >
@@ -131,6 +130,7 @@ function PermPicker({ initial }: { initial: string[] }) {
           );
         })}
       </div>
+      {host && <p className="mt-2 text-xs text-ash">{t.admin.hostCovers}</p>}
     </fieldset>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
-import { SortableList } from "@/components/admin/sortable-list";
+import { ReorderHandle, SortableList } from "@/components/admin/sortable-list";
 import { GripVertical, Pencil, X } from "lucide-react";
 import { ActionForm, Field } from "@/components/admin/form";
 import { Pfp } from "@/components/site/pfp";
@@ -28,15 +28,15 @@ function Row({ s, i, onDrop }: { s: Sponsor; i: number; onDrop: () => void }) {
       className="in-left relative border-b border-line bg-ink"
     >
       <div className="flex items-center gap-3 py-2.5">
-        <button
-          type="button"
-          onPointerDown={(e) => controls.start(e)}
-          aria-label={t.admin.dragHint}
+        <ReorderHandle
+          controls={controls}
+          i={i}
+          name={s.name}
           title={t.admin.dragHint}
-          className="cursor-grab touch-none p-1 text-ash transition-colors hover:text-paper active:cursor-grabbing"
+          className="grid size-11 shrink-0 cursor-grab touch-none place-items-center text-ash sm:size-8 transition-colors hover:text-paper active:cursor-grabbing"
         >
           <GripVertical className="size-4" />
-        </button>
+        </ReorderHandle>
         <span data-cascade className="in-drop num w-6 text-center text-lg text-ash">
           {i + 1}
         </span>
@@ -58,7 +58,7 @@ function Row({ s, i, onDrop }: { s: Sponsor; i: number; onDrop: () => void }) {
           aria-label={t.admin.edit}
           title={t.admin.edit}
           data-cascade
-          className={cn("in-pop p-2 transition-colors", editing ? "text-rose-hi" : "text-ash hover:text-paper")}
+          className={cn("in-pop grid size-11 shrink-0 place-items-center transition-colors sm:size-8", editing ? "text-rose-hi" : "text-ash hover:text-paper")}
         >
           {editing ? <X className="size-4" /> : <Pencil className="size-4" />}
         </button>
