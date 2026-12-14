@@ -34,6 +34,7 @@ export function BwsLock({ locked, host, drawn }: { locked: boolean; host: boolea
 
   return (
     <>
+      {(!host || drawn) && <span className="max-w-44 text-right text-xs text-ash">{drawn ? l.drawn : t.admin.hostsOnly}</span>}
       {fail && !pending && <ErrorNote>{fail.error === "locked" ? l.drawn : errorText(t, fail.error, fail.slot)}</ErrorNote>}
       <button
         type="button"

@@ -84,7 +84,7 @@ export function TeamOut({ id, name, out, askOnce, forfeit }: { id: string; name:
   return (
     <>
       <div className="flex flex-wrap items-center justify-end gap-3">
-        {!out && forfeit && <span className="in-left text-xs font-display font-bold text-rose-hi/70 [--d:0s]">{forfeit === "next" ? to.forfeitsNext : to.forfeitedOne}</span>}
+        {!out && forfeit && <span className="in-left text-xs font-display font-bold text-rose-hi [--d:0s]">{forfeit === "next" ? to.forfeitsNext : to.forfeitedOne}</span>}
         {out ? (
           <Btn type="button" tone="outline" small disabled={pending} onClick={() => run(() => enableTeam(id), undefined, true)}>
             {pending ? t.admin.saving : to.enable}
@@ -123,17 +123,18 @@ export function TeamOut({ id, name, out, askOnce, forfeit }: { id: string; name:
             {needsReason && (
               <motion.div key="reason" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} className="-mx-2 overflow-hidden px-2">
                 <div className="pb-2 pt-4">
-                  <Field name="reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder={to.reasonPlaceholder} aria-label={to.reason} className="w-full" />
+                  <Field name="reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder={to.reasonPlaceholder} aria-label={to.reason} aria-describedby="out-reason-hint" className="w-full" />
+                  {!ready && <p id="out-reason-hint" className="mt-1.5 text-xs text-ash">{to.reasonRequired}</p>}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
           <div className="in-up mt-5 flex flex-wrap items-center gap-3" style={at(3)}>
-            <Btn type="submit" disabled={!ready || pending}>
-              {pending ? t.admin.saving : to.confirm}
-            </Btn>
             <Btn type="button" tone="outline" onClick={close}>
               {t.sched.cancel}
+            </Btn>
+            <Btn type="submit" disabled={!ready || pending}>
+              {pending ? t.admin.saving : to.confirm}
             </Btn>
             {msg && !pending && <ErrorNote>{msg}</ErrorNote>}
           </div>
@@ -158,11 +159,11 @@ export function TeamOut({ id, name, out, askOnce, forfeit }: { id: string; name:
             onChange={(v) => setOnce(v === "once")}
           />
           <div className="in-up mt-5 flex flex-wrap items-center gap-3" style={at(3)}>
-            <Btn type="button" disabled={once === null || pending} onClick={() => once !== null && send("forfeit", once)}>
-              {pending ? t.admin.saving : to.forfeit}
-            </Btn>
             <Btn type="button" tone="outline" onClick={close}>
               {t.sched.cancel}
+            </Btn>
+            <Btn type="button" disabled={once === null || pending} onClick={() => once !== null && send("forfeit", once)}>
+              {pending ? t.admin.saving : to.forfeit}
             </Btn>
             {msg && !pending && <ErrorNote>{msg}</ErrorNote>}
           </div>

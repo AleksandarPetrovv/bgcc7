@@ -63,7 +63,7 @@ export default async function AdminTeams() {
             <p className="text-sm text-ash">{t.admin.noRegs}</p>
           ) : (
             <Cascade className="border-b border-line" step={0.03}>
-              <div className={cn(bwsGrid, "border-b border-line py-2 text-[0.62rem] font-display font-bold text-ash")}>
+              <div className={cn(bwsGrid, "border-b border-line py-2 text-[max(11px,0.7rem)] font-display font-bold text-ash")}>
                 <span className="text-right">#</span>
                 <span>{t.admin.player}</span>
                 <span className="text-center">{t.admin.tierCol}</span>
@@ -75,7 +75,7 @@ export default async function AdminTeams() {
                 {ranked.map((p, i) => {
                   const tier = p.bws === null || i >= need ? 0 : i < f.teams ? 1 : 2;
                   return (
-                    <li key={p.osuId} data-cascade className={cn(bwsGrid, "in-left py-1.5 text-sm", tier === 0 && "opacity-45")}>
+                    <li key={p.osuId} data-cascade className={cn(bwsGrid, "in-left py-1.5 text-sm", tier === 0 && "text-ash")}>
                       <span className={cn("num text-right text-base", tier ? "text-paper" : "text-ash")}>{p.bws === null ? "–" : i + 1}</span>
                       <span className="flex min-w-0 items-center gap-2 sm:gap-2.5">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -103,6 +103,7 @@ export default async function AdminTeams() {
                   );
                 })}
               </ol>
+              {ranked.some((p, i) => p.bws === null || i >= need) && <p className="py-2 text-xs text-ash">{t.admin.belowCut}</p>}
             </Cascade>
           )}
         </Panel>
@@ -149,7 +150,8 @@ export default async function AdminTeams() {
                 <ChevronDown className="size-4 transition-transform duration-300 group-open/team:rotate-180" aria-hidden />
               </span>
             </summary>
-            <fieldset disabled={!host} className="min-w-0 space-y-4 border-t border-line py-4 [&:disabled_label]:opacity-45 [&:disabled_input]:opacity-100! [&:disabled_:is(button,label)]:pointer-events-none">
+            <fieldset disabled={!host} className="min-w-0 space-y-4 border-t border-line py-4 [&:disabled_input]:opacity-100! [&:disabled_:is(button,label)]:pointer-events-none">
+              {!host && <p className="text-xs text-ash">{t.admin.hostsOnly}</p>}
               <ActionForm key={`${team.id}-${team.name}-${team.seed}-${team.players.map((p) => p.userId + String(p.isCaptain)).join()}`} action={updateTeam.bind(null, team.id)} className="space-y-3">
                 <div className="grid gap-2">
                   <label className={labelCls}>
@@ -164,7 +166,7 @@ export default async function AdminTeams() {
                 </label>
                 {team.players.length > 0 && (
                   <fieldset>
-                    <legend className="mb-1.5 text-[0.68rem] font-display font-bold text-ash">{t.common.captain}</legend>
+                    <legend className="mb-1.5 text-[max(11px,0.7rem)] font-display font-bold text-ash">{t.common.captain}</legend>
                     <div className={cn("grid grid-cols-1 gap-2", suiji ? "sm:grid-cols-2" : "sm:grid-cols-3")}>
                       {team.players.map((p) => (
                         <label
