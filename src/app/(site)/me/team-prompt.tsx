@@ -104,7 +104,7 @@ export function TeamPrompt({ avatar, declined }: { avatar: string; declined: str
                 </button>
               )}
             </div>
-            <span className="text-[0.7rem] text-ash">{r.hint}</span>
+            <span className="text-xs text-ash">{r.hint}</span>
           </div>
           <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" tabIndex={-1} onChange={(e) => pick(e.target.files?.[0] ?? null)} />
         </div>
@@ -122,7 +122,7 @@ export function TeamPrompt({ avatar, declined }: { avatar: string; declined: str
             />
           </span>
         </label>
-        {error && <p className="text-sm font-bold text-rose-hi">{error}</p>}
+        {error && <p role="alert" className="text-sm font-bold text-rose-hi">{error}</p>}
         <div className="in-up flex justify-center" style={d(0.42)}>
           <SlantButton type="submit" disabled={busy} className={cn("px-10 py-2.5", busy && "opacity-70")}>
             {busy ? r.sending : r.send}

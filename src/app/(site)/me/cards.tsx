@@ -10,7 +10,7 @@ import { at } from "@/components/site/rich";
 
 export const v = (o: Record<string, string | number>) => o as React.CSSProperties;
 const pct = (a?: number | null) => (a == null ? "—" : `${(a * 100).toFixed(2)}%`);
-export const label = "text-[0.65rem] font-display font-bold text-ash";
+export const label = "text-[0.7rem] font-display font-bold text-ash";
 
 function Heading({ children, right, className }: { children: React.ReactNode; right?: React.ReactNode; className?: string }) {
   return (
@@ -59,7 +59,7 @@ export function TeamCard({ t, team, me, seeds, stats, record, i, className }: { 
         <img src={team.image} alt="" className="relative size-12 shrink-0 rounded-full object-cover sm:size-16" />
         <div className="relative min-w-0 flex-1">
           <div className="heading-slam break-words text-lg leading-tight sm:text-2xl">{team.name}</div>
-          <div className="num mt-1 flex flex-wrap gap-x-3 text-sm text-paper/70 sm:gap-x-4">
+          <div className="num mt-1 flex flex-wrap gap-x-3 text-sm text-ash sm:gap-x-4">
             <span>{t.me.seed(team.seed)}</span>
             {record && <RecordText t={t} w={record[0]} l={record[1]} />}
             <span>
@@ -124,7 +124,7 @@ export function Side({ team, flip, fallback }: { team?: Team; flip?: boolean; fa
       <div className="min-w-0">
         <div className="heading-slam line-clamp-2 break-words text-sm leading-tight sm:text-2xl">{team?.name ?? fallback}</div>
         {team && (
-          <div className={cn("mt-1.5 hidden flex-wrap sm:flex gap-x-3 gap-y-1 text-sm text-paper/70", flip && "justify-end")}>
+          <div className={cn("mt-1.5 hidden flex-wrap sm:flex gap-x-3 gap-y-1 text-sm text-ash", flip && "justify-end")}>
             {team.players.map((p) => (
               <PlayerLink key={p.userId} id={p.userId} name={p.username} />
             ))}

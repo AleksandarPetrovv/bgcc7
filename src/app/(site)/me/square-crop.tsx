@@ -45,7 +45,8 @@ export function SquareCrop({ src, onDone, onCancel }: { src: CropSrc; onDone: (f
     const [dx, dy] = ({ ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] } as Record<string, number[]>)[e.key] ?? [];
     if (dx === undefined) return;
     e.preventDefault();
-    setBox((b) => ({ ...b, x: clamp(b.x + dx, 0, w - b.s), y: clamp(b.y + dy, 0, h - b.s) }));
+    if (e.shiftKey) setBox((b) => ({ ...b, s: clamp(b.s + dx + dy, min, Math.min(w - b.x, h - b.y)) }));
+    else setBox((b) => ({ ...b, x: clamp(b.x + dx, 0, w - b.s), y: clamp(b.y + dy, 0, h - b.s) }));
   };
 
   const use = () => {
@@ -81,7 +82,7 @@ export function SquareCrop({ src, onDone, onCancel }: { src: CropSrc; onDone: (f
             style={{ left: pct(box.x, w), top: pct(box.y, h), width: pct(box.s, w), height: pct(box.s, h) }}
           >
             <span className="pointer-events-none absolute inset-0 rounded-full border border-dashed border-white/80" aria-hidden />
-            <span onPointerDown={(e) => start(e, true)} className="absolute bottom-0 right-0 size-5 cursor-nwse-resize border-2 border-white bg-rose" aria-hidden />
+            <span onPointerDown={(e) => start(e, true)} className="absolute bottom-0 right-0 size-5 cursor-nwse-resize border-2 border-white bg-rose before:absolute before:-inset-2 before:content-['']" aria-hidden />
           </div>
         </div>
       </div>

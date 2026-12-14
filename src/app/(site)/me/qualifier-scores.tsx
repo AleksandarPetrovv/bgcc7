@@ -1,13 +1,13 @@
 import { fmtNum, type QualMap, type QualPlayer } from "@/lib/data";
 import type { Dict } from "@/lib/i18n/dict";
 import { Tag } from "@/components/site/page";
-import { cn } from "@/lib/utils";
+import { cn, SCROLL_FOCUS } from "@/lib/utils";
 import { Card, label } from "./cards";
 
 export function QualifierScores({ t, maps, player }: { t: Dict; maps: QualMap[]; player: QualPlayer }) {
   return (
     <Card title={t.me.yourScores} i={3} className="lg:col-span-2" body="pt-2">
-      <div className="overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label={t.me.yourScores} className={cn("overflow-x-auto", SCROLL_FOCUS)}>
         <table className="w-full min-w-[28.75rem] text-sm">
           <thead>
             <tr className={cn("border-b border-line text-left", label)}>
@@ -24,7 +24,7 @@ export function QualifierScores({ t, maps, player }: { t: Dict; maps: QualMap[];
                 <tr key={m.id}>
                   <td className="py-2.5 pr-4">
                     <span className="heading-slam mr-3 text-base">{m.slot}</span>
-                    <span className="text-paper/70">{m.title}</span>
+                    <span className="text-ash">{m.title}</span>
                   </td>
                   <td className="num py-2.5 pr-4 text-right text-base">{p ? fmtNum(p.score) : "—"}</td>
                   <td className="num py-2.5 pr-4 text-right text-ash">{p ? `${p.acc.toFixed(2)}%` : "—"}</td>

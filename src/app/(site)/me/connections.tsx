@@ -23,7 +23,7 @@ function Row({ avatar, platform, name, n, children }: { avatar: string | null; p
         <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-slate"><span className="heading-slam pr-1 text-3xl italic text-ash">?</span></span>
       )}
       <div className="relative min-w-32 flex-1">
-        <div className="flex items-center gap-1.5 text-[0.65rem] font-display font-bold text-ash">{platform}</div>
+        <div className="flex items-center gap-1.5 text-[0.7rem] font-display font-bold text-ash">{platform}</div>
         <div className="heading-slam mt-0.5 truncate text-xl leading-tight">{name}</div>
       </div>
       <div className="relative flex flex-wrap gap-2 px-1.5">{children}</div>
@@ -38,7 +38,7 @@ export function Connections({ osu, discord, canLink = true }: { osu: { id: numbe
   const [open, setOpen] = useState(false);
   const [n, setN] = useState(0);
   const [pending, start] = useTransition();
-  const btn = "min-w-28 justify-center whitespace-nowrap px-3 py-1.5 text-xs";
+  const btn = "min-w-28 justify-center whitespace-nowrap px-3 py-3.5 text-xs sm:py-1.5";
   return (
     <div className="flex h-full flex-col">
       <Row

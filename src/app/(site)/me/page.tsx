@@ -176,7 +176,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
         {bwsCard}
         <Card title={t.me.signup} i={1}>
           <p className="text-lg leading-snug text-paper/90">{t.register.doneTexts[reg!.status]}</p>
-          {reg!.status === "denied" && reg!.note && <p className="mt-3 border-l-2 border-rose pl-3 text-sm text-paper/70">{reg!.note}</p>}
+          {reg!.status === "denied" && reg!.note && <p className="mt-3 border-l-2 border-rose pl-3 text-sm text-ash">{reg!.note}</p>}
           {phase === "screening" && reg!.status === "pending" && <p className="mt-3 text-sm text-ash">{t.me.screeningNote}</p>}
           {closes && (
             <div className="mt-5 border-t border-line pt-4">
@@ -209,7 +209,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
             <div className="flex flex-col gap-5">
               <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
                 <div className="flex items-center gap-4">
-                  <span className="num bg-rose px-3 py-2 text-3xl leading-none text-white">{fmtSofiaTime(lobby.startsAt)}</span>
+                  <span className="num bg-rose-fill px-3 py-2 text-3xl leading-none text-white">{fmtSofiaTime(lobby.startsAt)}</span>
                   <div>
                     <div className="heading-slam text-3xl leading-none">{lobby.name}</div>
                     <div className="num mt-1 text-sm text-ash">{fmt(lobby.startsAt)}</div>
@@ -279,7 +279,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
           (reg?.status === "denied" ? (
             <Card title={t.me.signup} i={1} className="lg:col-span-2">
               <p className="text-lg leading-snug text-paper/90">{t.register.doneTexts.denied}</p>
-              {reg.note && <p className="mt-3 border-l-2 border-rose pl-3 text-sm text-paper/70">{reg.note}</p>}
+              {reg.note && <p className="mt-3 border-l-2 border-rose pl-3 text-sm text-ash">{reg.note}</p>}
             </Card>
           ) : myBws ? (
             <>
@@ -421,7 +421,7 @@ export default async function Me({ searchParams }: PageProps<"/me">) {
             </div>
             <span className="in-slam mx-auto" style={at(0.65)}>
               <span className="relative isolate block px-2.5 py-1 sm:px-4 sm:py-2">
-                <SlantBg className="bg-rose shadow-[3px_3px_0_0_var(--rose-deep)]" />
+                <SlantBg className="bg-rose-fill shadow-[3px_3px_0_0_var(--rose-deep)]" />
                 <span className="heading-slam block text-base text-white sm:text-2xl">{t.common.vs}</span>
               </span>
             </span>
