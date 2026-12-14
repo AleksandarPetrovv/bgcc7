@@ -78,12 +78,12 @@ function MatchLink({ slug, path, big, onClick, clock }: { slug: string; path: st
         onClick={onClick}
         aria-current={on ? "page" : undefined}
         className={cn(
-          "group/match relative inline-flex items-center font-display font-bold text-white",
+          "group/match relative inline-flex items-center font-display font-bold text-white max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:-inset-y-1",
           big ? "heading-slam min-h-12 w-full px-6 text-2xl" : "h-9 px-2.5 text-[0.8rem] sm:px-3.5",
         )}
       >
         {/* only the background is slanted, so the text isn't skewed twice (that renders it blurry) */}
-        <span className={cn("absolute inset-0 -skew-x-12", big ? "match-cta" : "border border-rose", on ? "bg-rose-deep" : "bg-rose group-hover/match:bg-rose-deep")} aria-hidden>
+        <span className={cn("absolute inset-0 -skew-x-12", big ? "match-cta" : "border border-rose", on ? "bg-rose-deep" : "bg-rose-fill group-hover/match:bg-rose-deep")} aria-hidden>
           {!on && (
             <svg className="pointer-events-none absolute inset-px size-[calc(100%-2px)] overflow-visible" aria-hidden>
               <rect width="100%" height="100%" fill="none" stroke="white" strokeWidth={2} pathLength={100} strokeDasharray="16 84" className="match-run" />
@@ -206,12 +206,12 @@ export function SiteNav({ user, nav, register, live, captain, match: initialMatc
   const compact = fit === null ? "min-[1700px]:hidden" : fit ? "hidden" : "";
   return (
     <header className="site-header sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur-md">
-      <div ref={rowRef} className="relative flex h-16 items-center gap-1.5 pr-3 sm:gap-6 lg:h-20 lg:pr-6">
-        <Link href="/" className="group flex h-full items-center gap-1 pl-3 sm:pl-4 lg:pl-6" aria-label={t.nav.homeLabel}>
-          <Wordmark size="md" className="text-paper max-sm:text-[1.6rem]" />
+      <div ref={rowRef} className="relative flex h-16 items-center gap-1.5 pr-3 max-sm:grid max-sm:grid-cols-[1fr_auto_1fr] max-sm:pl-3 sm:gap-6 lg:h-20 lg:pr-6">
+        <Link href="/" className="group flex h-full items-center gap-1 pl-3 max-sm:pl-0 sm:pl-4 lg:pl-6" aria-label={t.nav.homeLabel}>
+          <Wordmark size="md" className="text-paper max-sm:text-[min(1.6rem,8vw)]" />
         </Link>
-        {/* centred by margins, not -translate-x-1/2: a half-pixel translate draws the text blurry (safari) */}
-        <ThemeToggle className={fit === null ? "max-[1699px]:absolute max-[1699px]:inset-x-0 max-[1699px]:mx-auto max-[1699px]:w-fit" : fit ? undefined : "absolute inset-x-0 mx-auto w-fit"} />
+        {/* centred by margins, not -translate-x-1/2: a half-pixel translate draws the text blurry (safari); phones centre in a grid column so enlarged text pushes it aside instead of overlapping the logo */}
+        <ThemeToggle className={cn(fit === null ? "max-[1699px]:absolute max-[1699px]:inset-x-0 max-[1699px]:mx-auto max-[1699px]:w-fit" : fit ? undefined : "absolute inset-x-0 mx-auto w-fit", "max-sm:relative max-sm:mx-0")} />
 
         <nav
           ref={navRef}
@@ -258,7 +258,7 @@ export function SiteNav({ user, nav, register, live, captain, match: initialMatc
                     </span>
                   )}
                   <span className={cn("relative transition-transform duration-200 group-hover:-translate-y-px", n.hidden && "opacity-40")}>{t.nav[n.key]}</span>
-                  {live.includes(n.key) && <LiveTag className="pointer-events-none absolute inset-x-0 bottom-2.5 mx-auto w-fit shrink-0 text-[0.55rem]" />}
+                  {live.includes(n.key) && <LiveTag className="pointer-events-none absolute inset-x-0 bottom-2.5 mx-auto w-fit shrink-0 text-[11px]" />}
                   {dots.includes(n.key) && <Dot className="absolute right-1 top-5" />}
                 </Link>
               </Fragment>
@@ -266,13 +266,13 @@ export function SiteNav({ user, nav, register, live, captain, match: initialMatc
           })}
         </nav>
 
-        <div ref={rightRef} className="ml-auto flex items-center gap-1 sm:gap-2">
+        <div ref={rightRef} className="ml-auto flex items-center gap-2">
           {register && (
           <Link
             href="/register"
             className="group/reg relative isolate hidden h-9 items-center px-4 text-[0.8rem] font-display font-bold text-ink hover:text-white sm:inline-flex"
           >
-            <SlantBg className="bg-paper group-hover/reg:bg-rose" />
+            <SlantBg className="bg-paper group-hover/reg:bg-rose-fill" />
             <span className="relative">{t.nav.register}</span>
           </Link>
           )}
@@ -300,7 +300,7 @@ export function SiteNav({ user, nav, register, live, captain, match: initialMatc
                 title={t.nav.logout}
                 className="group/out relative isolate flex h-full items-center px-2.5 text-ash hover:text-white"
               >
-                <SlantBg className="border-l border-line group-hover/out:bg-rose" />
+                <SlantBg className="border-l border-line group-hover/out:bg-rose-fill" />
                 <LogOut className="relative size-4" />
               </button>
             </div>
@@ -311,7 +311,7 @@ export function SiteNav({ user, nav, register, live, captain, match: initialMatc
               onClick={() => start(() => login(path))}
               className="group/in relative isolate hidden h-9 items-center whitespace-nowrap px-3.5 text-[0.8rem] font-display font-black text-paper hover:text-white disabled:opacity-60 md:inline-flex"
             >
-              <SlantBg className="border border-line group-hover/in:border-rose group-hover/in:bg-rose" />
+              <SlantBg className="border border-line group-hover/in:border-rose group-hover/in:bg-rose-fill" />
               <span className="relative">{t.nav.login}</span>
             </button>
           )}
@@ -323,7 +323,7 @@ export function SiteNav({ user, nav, register, live, captain, match: initialMatc
               title={t.nav.admin}
               aria-current={isActive(path, { base: "/admin" }) ? "page" : undefined}
               className={cn(
-                "group relative -mr-2 flex size-10 items-center justify-center",
+                "group relative -mr-2 flex size-10 items-center justify-center max-sm:size-11",
                 compact,
                 isActive(path, { base: "/admin" }) && "adm-on",
               )}
@@ -332,7 +332,7 @@ export function SiteNav({ user, nav, register, live, captain, match: initialMatc
             </Link>
           )}
           <Sheet open={open} onOpenChange={(o) => { if (o) setMenuPath(path); setOpen(o); }}>
-            <SheetTrigger data-compact="1" className={cn("relative p-2 text-paper", compact)} aria-label={t.nav.openMenu}>
+            <SheetTrigger data-compact="1" className={cn("relative p-2 text-paper max-sm:p-2.5", compact)} aria-label={t.nav.openMenu}>
               <Menu className="size-6" />
               {(live.length > 0 || dots.length > 0 || meDot) && <span className="absolute right-1.5 top-1.5 size-2 animate-pulse rounded-full bg-rose" aria-hidden />}
             </SheetTrigger>
@@ -355,7 +355,7 @@ export function SiteNav({ user, nav, register, live, captain, match: initialMatc
                     aria-current={isActive(menuPath, n) ? "page" : undefined}
                     className={cn(
                       "heading-slam flex min-h-12 items-center border-b border-line px-6 py-2.5 text-2xl",
-                      isActive(menuPath, n) ? "bg-rose text-white" : "text-paper hover:bg-slate",
+                      isActive(menuPath, n) ? "bg-rose-fill text-white" : "text-paper hover:bg-slate",
                       n.hidden && "opacity-40",
                     )}
                   >
