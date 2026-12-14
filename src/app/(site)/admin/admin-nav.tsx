@@ -9,6 +9,7 @@ import { TwitchLogo } from "@/components/site/twitch-logo";
 import { DiscordLogo } from "@/components/site/discord-logo";
 import { Sparkle } from "@/components/site/graphics";
 import { Dot } from "@/components/site/dot";
+import { useDict } from "@/components/site/lang";
 import { cn } from "@/lib/utils";
 import type { AdminKey } from "./menu";
 
@@ -38,12 +39,14 @@ const spring = { type: "spring", stiffness: 520, damping: 42 } as const;
 
 export function AdminNav({ items }: { items: { key: AdminKey; href: string; label: string; locked: boolean; dot: boolean }[] }) {
   const path = usePathname();
+  const t = useDict();
+  const current = items.find((i) => path.startsWith(i.href));
   // phones: up to 7 a row, rows balanced, so a few sections spread out and get bigger
   const open = items.filter((i) => i.key !== "helper" && !i.locked).length || 1;
   const cols = Math.ceil(open / Math.ceil(open / 7));
   const big = cols <= 5;
   return (
-    <nav style={{ "--cols": cols } as React.CSSProperties} className="flex flex-wrap justify-center gap-y-1.5 py-2 lg:flex-col lg:flex-nowrap lg:justify-start lg:gap-1 lg:py-3" aria-label="Admin">
+    <nav style={{ "--cols": cols } as React.CSSProperties} className="flex flex-wrap justify-center gap-y-1.5 py-2 lg:flex-col lg:flex-nowrap lg:justify-start lg:gap-1 lg:py-3" aria-label={t.admin.adminNav}>
       {items.map((i, n) => {
         const key = i.key;
         const Icon = ICONS[key];
@@ -91,6 +94,7 @@ export function AdminNav({ items }: { items: { key: AdminKey; href: string; labe
           </Fragment>
         );
       })}
+      {current && <span className="order-last basis-full pt-1 text-center text-xs font-display font-bold text-paper lg:hidden" aria-hidden>{current.label}</span>}
     </nav>
   );
 }

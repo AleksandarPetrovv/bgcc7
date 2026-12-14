@@ -86,7 +86,10 @@ export function LogTable({ rows, ctx, lang, t, empty }: { rows: LogRow[]; ctx: L
           <span className="font-display font-black text-paper">{r.username ?? `#${r.osuId}`}</span>{" "}
           <Rich text={describe(r.action, r.payload, ctx, helpers)} />
         </p>
-        <span className={cn("size-1.5 shrink-0 rotate-45", DOT[g])} title={t.admin.logGroups[g]} aria-hidden />
+        <span className="flex shrink-0 items-center gap-1.5" title={t.admin.logGroups[g]}>
+          <span className={cn("size-1.5 rotate-45", DOT[g])} aria-hidden />
+          <span className="sr-only text-[max(11px,0.7rem)] font-display font-bold text-ash sm:not-sr-only">{t.admin.logGroups[g]}</span>
+        </span>
         <time className="num w-12 shrink-0 text-right text-sm text-ash" dateTime={r.at.toISOString()}>
           {fmtSofiaTime(r.at)}
         </time>

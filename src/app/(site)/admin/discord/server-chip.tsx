@@ -15,7 +15,7 @@ export function ServerChip({ name, icon, label, i }: { name: string; icon: strin
         </span>
       )}
       <span className="flex min-w-0 flex-col gap-1 leading-none">
-        <span className="text-[0.625rem] font-display font-bold text-ash">{label}</span>
+        <span className="text-[max(11px,0.7rem)] font-display font-bold text-ash">{label}</span>
         <span className="truncate text-sm font-display font-bold text-paper">{name}</span>
       </span>
     </div>
