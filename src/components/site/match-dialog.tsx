@@ -111,7 +111,7 @@ export function MapCard({ m, i, className, collapsible, edit }: { m: MapResult; 
         </div>
       )}
       <header className={cn("relative flex items-start gap-3 pt-3", collapsible && "pb-3")}>
-        <span className="in-slam heading-slam shrink-0 text-2xl leading-none" style={{ color: color ?? "var(--ash)", ...cssVars({ "--d": "0.22s" }) }}>
+        <span className="in-slam heading-slam shrink-0 text-[length:min(1.5rem,7.5vw)] leading-none" style={{ color: color ?? "var(--ash)", ...cssVars({ "--d": "0.22s" }) }}>
           {m.slot ?? "—"}
         </span>
         <div className="min-w-0 flex-1 pt-0.5">
@@ -126,7 +126,7 @@ export function MapCard({ m, i, className, collapsible, edit }: { m: MapResult; 
           </div>
         </div>
         {!m.note && (
-          <span className="in-pop num shrink-0 text-lg leading-none" style={cssVars({ "--d": "0.5s" })}>
+          <span className="in-pop num shrink-0 text-[length:min(1.125rem,6vw)] leading-none" style={cssVars({ "--d": "0.5s" })}>
             <span className={m.winner === 1 ? "text-crimson-hi" : "text-ash"}>{m.running[0]}</span>
             <span className="px-1 text-ash/40">/</span>
             <span className={m.winner === 2 ? "text-azure-hi" : "text-ash"}>{m.running[1]}</span>
@@ -142,12 +142,12 @@ export function MapCard({ m, i, className, collapsible, edit }: { m: MapResult; 
     </>
   );
   const body = !m.note && (
-    <div className={cn("relative pb-4", !collapsible && "pt-3")}>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3">
-        <span className={cn("in-left justify-self-start num text-xl leading-none", m.winner === 1 ? "text-crimson-hi" : "text-ash")} style={cssVars({ "--d": "0.3s" })}>
+    <div className={cn("@container relative pb-4", !collapsible && "pt-3")}>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3 @max-[12rem]:grid-cols-2 @max-[12rem]:gap-y-2">
+        <span className={cn("in-left justify-self-start num text-sm leading-none min-[340px]:text-base min-[380px]:text-xl @max-[12rem]:text-[length:7cqw]", m.winner === 1 ? "text-crimson-hi" : "text-ash")} style={cssVars({ "--d": "0.3s" })}>
           {fmtNum(m.team1)}
         </span>
-        <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col items-center gap-1.5 @max-[12rem]:order-last @max-[12rem]:col-span-2">
           <ModBadge mods={m.mods} />
           {sum > 0 && (
             <span className="in-drop num text-[0.7rem] leading-none text-ash" style={cssVars({ "--d": "0.55s" })}>
@@ -155,7 +155,7 @@ export function MapCard({ m, i, className, collapsible, edit }: { m: MapResult; 
             </span>
           )}
         </div>
-        <span className={cn("in-right justify-self-end num text-xl leading-none", m.winner === 2 ? "text-azure-hi" : "text-ash")} style={cssVars({ "--d": "0.3s" })}>
+        <span className={cn("in-right justify-self-end num text-sm leading-none min-[340px]:text-base min-[380px]:text-xl @max-[12rem]:text-[length:7cqw]", m.winner === 2 ? "text-azure-hi" : "text-ash")} style={cssVars({ "--d": "0.3s" })}>
           {fmtNum(m.team2)}
         </span>
       </div>
@@ -165,7 +165,7 @@ export function MapCard({ m, i, className, collapsible, edit }: { m: MapResult; 
         <span className="pointer-events-none -my-1 h-3 w-[3px] justify-self-center bg-rose" aria-hidden />
         <BarHalf pink={Math.max(share - 50, 0) / 50} lost1={m.winner !== 1} lost2={m.winner !== 2} />
       </div>
-      <div className="mt-3.5 grid grid-cols-2 gap-x-4">
+      <div className="mt-3.5 grid grid-cols-2 gap-x-4 @max-[12rem]:grid-cols-1 @max-[12rem]:gap-y-3">
         <Side players={m.players[0]} won={m.winner !== 2} edit={edit} />
         <Side players={m.players[1]} won={m.winner !== 1} flip edit={edit} />
       </div>
@@ -354,7 +354,7 @@ export function MatchDialog({ match, compact, children, className }: { match: Ma
             ? className
             : cn(
                 "group flex shrink-0 items-center justify-center",
-                compact ? "-mr-1 size-6" : "px-2 hover:bg-slate sm:px-3",
+                compact ? "relative -mr-1 size-6 before:absolute before:-inset-2.5 before:content-['']" :"px-2 hover:bg-slate sm:px-3",
               )
         }
       >
@@ -371,11 +371,11 @@ export function MatchDialog({ match, compact, children, className }: { match: Ma
             {teams.map((team, i) => (
               <div
                 key={i}
-                className={cn("flex min-w-0 items-center gap-2 sm:gap-3", i === 1 ? "in-right order-3 flex-row-reverse text-right" : "in-left")}
+                className={cn("flex min-w-0 items-center gap-1.5 min-[360px]:gap-2 sm:gap-3", i === 1 ? "in-right order-3 flex-row-reverse text-right" : "in-left")}
                 style={cssVars({ "--d": "0.12s" })}
               >
-                {team && <Pic src={team.image} className="size-8 shrink-0 rounded-full object-cover sm:size-12" />}
-                <span className={cn("line-clamp-2 min-w-0 break-words text-xs font-display font-black leading-tight sm:text-lg", match.winner && match.winner !== i + 1 && "text-ash")}>
+                {team && <Pic src={team.image} className="size-6 shrink-0 rounded-full object-cover min-[360px]:size-[min(2rem,9vw)] sm:size-12" />}
+                <span className={cn("line-clamp-2 min-w-0 text-ellipsis text-xs font-display font-black leading-tight sm:text-lg",match.winner && match.winner !== i + 1 && "text-ash")}>
                   {names[i]}
                 </span>
               </div>
@@ -496,7 +496,7 @@ function ScrollThumb() {
 export function DetailsChip() {
   return (
     <span className="relative isolate inline-flex h-5 w-[30px] items-center justify-center text-white transition-[translate] duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
-      <SlantBg className="bg-rose shadow-[2px_2px_0_0_var(--rose-deep)] transition-[background-color,box-shadow] duration-200 group-hover:bg-rose-hi group-hover:shadow-[4px_4px_0_0_var(--rose-deep)]" />
+      <SlantBg className="bg-rose-fill shadow-[2px_2px_0_0_var(--rose-deep)] transition-[background-color,box-shadow] duration-200 group-hover:bg-rose-hi group-hover:shadow-[4px_4px_0_0_var(--rose-deep)]" />
       <Eye className="size-[15px]" strokeWidth={2} aria-hidden />
     </span>
   );
