@@ -10,10 +10,10 @@ export function SeedingChart({ players, cut }: { players: QualPlayer[]; cut: num
   const t = useDict();
   const data = players.slice(0, cut).map((p, i) => ({ name: p.username, z: p.zSum, seed: i + 1 }));
   return (
-    <div className="h-[20rem] sm:h-[26.25rem] 2xl:h-[33.75rem]">
+    <div role="img" aria-label={`${t.qual.percentile}: ${data.map((d) => `${d.seed}. ${d.name} ${d.z.toFixed(2)}`).join(", ")}`} className="h-[20rem] sm:h-[26.25rem] 2xl:h-[33.75rem]">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 60, left: -12 }}>
-          <XAxis dataKey="name" angle={-55} textAnchor="end" interval={0} tick={{ fill: HEX.ash, fontSize: "0.625rem", fontWeight: 700 }} {...xAxisLine} />
+          <XAxis dataKey="name" angle={-55} textAnchor="end" interval={0} tick={{ fill: HEX.ash, fontSize: "0.6875rem", fontWeight: 700 }} {...xAxisLine} />
           <YAxis {...yAxisStyle} />
           <Tooltip
             {...tooltipStyle}

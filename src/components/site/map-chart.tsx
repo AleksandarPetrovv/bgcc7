@@ -17,7 +17,7 @@ export function MapDifficultyChart({ qualifiers }: { qualifiers: { maps: QualMap
     .filter((d) => d.avg > 0);
   const top = Math.ceil(Math.max(1, ...data.map((d) => d.avg)) / 100_000) * 100_000;
   return (
-    <div className="h-72">
+    <div role="img" aria-label={`${t.stats.avgScore}: ${data.map((d) => `${d.slot} ${d.avg.toLocaleString("en-US")}`).join(", ")}`} className="h-72">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} barCategoryGap="25%" margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
           <defs>
@@ -27,7 +27,7 @@ export function MapDifficultyChart({ qualifiers }: { qualifiers: { maps: QualMap
               <stop offset="1" stopColor="black" stopOpacity={0.12} />
             </linearGradient>
           </defs>
-          <XAxis dataKey="slot" interval={0} tick={{ fill: HEX.paper, fontSize: data.length > 12 ? "0.625rem" : "0.8125rem", fontWeight: 800 }} {...xAxisLine} />
+          <XAxis dataKey="slot" interval={0} tick={{ fill: HEX.paper, fontSize: data.length > 12 ? "0.6875rem" : "0.8125rem", fontWeight: 800 }} {...xAxisLine} />
           <YAxis domain={[0, top]} tickCount={top / 100_000 + 1} tickFormatter={(v) => `${Math.round(v / 1000)}k`} {...yAxisStyle} />
           <Tooltip
             {...tooltipStyle}
