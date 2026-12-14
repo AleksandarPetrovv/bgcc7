@@ -114,7 +114,7 @@ export function Availability({ matchId, week, busy, me, opp, viewer, editable }:
         ))}
         {hours.map((h, r) => (
           <div key={h} className="contents">
-            <span style={at(2.7, r, 0.05)} className="in-left num pr-2 text-right text-[0.7rem] leading-6 text-ash">{String(h).padStart(2, "0")}:00</span>
+            <span style={at(2.7, r, 0.05)} className="in-left num pr-2 text-right text-[0.7rem] leading-9 text-ash sm:leading-6">{String(h).padStart(2, "0")}:00</span>
             {days.map((d) => {
               const k = keyOf(d, h);
               if (!valid.has(k)) return <span key={k} />;
@@ -146,7 +146,7 @@ export function Availability({ matchId, week, busy, me, opp, viewer, editable }:
                   }}
                   className={cn(
                     // own transparent border instead of a grid gap: 1px gaps vanish at fractional sizes
-                    "in-up relative flex h-7 items-center justify-center gap-0.5 border border-transparent bg-clip-padding transition-colors duration-150",
+                    "in-up relative flex h-9 items-center sm:h-7 justify-center gap-0.5 border border-transparent bg-clip-padding transition-colors duration-150",
                     out.length ? "bg-slate" : "bg-balkan/15",
                     live ? "cursor-pointer hover:brightness-95" : "cursor-default",
                     mine.has(k) && "outline outline-1 -outline-offset-1 outline-crimson",

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { UnderlineTabs } from "@/components/site/pool-pager";
-import { useLang } from "@/components/site/lang";
+import { useDict, useLang } from "@/components/site/lang";
 import { cn } from "@/lib/utils";
 import { offHours, PICK_STEP as STEP } from "@/lib/schedule";
 import { localeOf } from "@/lib/i18n/locale";
@@ -49,14 +49,15 @@ export function firstFree(min: string, max: string, blocked: Set<string>) {
 
 export function DayTime({ min, max, value, onChange, blocked }: { min: string; max: string; value: string; onChange: (v: string) => void; blocked: Set<string> }) {
   const lang = useLang();
+  const t = useDict();
   const days = daysOf(min, max);
   const di = Math.max(0, days.findIndex((d) => d.date === value.slice(0, 10)));
   const day = days[di];
-  const t = toMin(value.slice(11, 16));
+  const tm = toMin(value.slice(11, 16));
   const [dir, setDir] = useState(1);
   const go = (x: number | null) => {
     if (x == null) return;
-    setDir(x >= t ? 1 : -1);
+    setDir(x >= tm ? 1 : -1);
     onChange(at(day.date, x));
   };
   const pickDay = (i: number) => {
@@ -65,35 +66,36 @@ export function DayTime({ min, max, value, onChange, blocked }: { min: string; m
     setDir(i >= di ? 1 : -1);
     onChange(at(d.date, x));
   };
-  const step = (n: number) => seek(blocked, day.date, t, n, day.lo, day.hi);
+  const step = (n: number) => seek(blocked, day.date, tm, n, day.lo, day.hi);
   const [hUp, hDown, mUp, mDown] = [step(60), step(-60), step(STEP), step(-STEP)];
-  const h = Math.floor(t / 60);
-  const m = t % 60;
+  const h = Math.floor(tm / 60);
+  const m = tm % 60;
   return (
     <div className="grid justify-items-center gap-6">
       <UnderlineTabs names={days.map((d) => dayName(d.date, lang))} colors={days.map(() => "var(--rose)")} pos={di} onPick={pickDay} animate className="max-w-full justify-center" />
       <div className={cn("flex items-center gap-3 transition-opacity", !isFree(blocked, value) && "opacity-40")}>
-        <Col label="hours" text={pad(h)} dir={dir} up={hUp == null ? null : () => go(hUp)} down={hDown == null ? null : () => go(hDown)} />
+        <Col label={t.sched.hours} text={pad(h)} dir={dir} up={hUp == null ? null : () => go(hUp)} down={hDown == null ? null : () => go(hDown)} />
         <span className="num pb-1 text-5xl leading-none text-ash/50" aria-hidden>
           :
         </span>
-        <Col label="minutes" text={pad(m)} dir={dir} up={mUp == null ? null : () => go(mUp)} down={mDown == null ? null : () => go(mDown)} />
+        <Col label={t.sched.minutes} text={pad(m)} dir={dir} up={mUp == null ? null : () => go(mUp)} down={mDown == null ? null : () => go(mDown)} />
       </div>
     </div>
   );
 }
 
 function Col({ label, text, dir, up, down }: { label: string; text: string; dir: number; up: (() => void) | null; down: (() => void) | null }) {
-  const arrow = "grid h-8 w-14 place-items-center text-ash transition-colors hover:text-rose-hi disabled:opacity-25 disabled:hover:text-ash";
+  const t = useDict();
+  const arrow = "grid h-11 w-14 place-items-center sm:h-8 text-ash transition-colors hover:text-rose-hi disabled:opacity-25 disabled:hover:text-ash";
   return (
     <div className="flex flex-col items-center">
-      <button type="button" aria-label={`${label} up`} disabled={!up} onClick={() => up?.()} className={arrow}>
+      <button type="button" aria-label={`${label} ${t.sched.up}`} disabled={!up} onClick={() => up?.()} className={arrow}>
         <ChevronUp className="size-5" />
       </button>
       <span className="pointer-events-none select-none text-5xl" aria-label={`${label} ${text}`}>
         <Reel text={text} dir={dir} />
       </span>
-      <button type="button" aria-label={`${label} down`} disabled={!down} onClick={() => down?.()} className={arrow}>
+      <button type="button" aria-label={`${label} ${t.sched.down}`} disabled={!down} onClick={() => down?.()} className={arrow}>
         <ChevronDown className="size-5" />
       </button>
     </div>

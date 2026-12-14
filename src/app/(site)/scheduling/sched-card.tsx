@@ -233,7 +233,7 @@ function History({ list, me, opp }: { list: Proposal[]; me: Side; opp: Side }) {
                       <TeamPfp id={person(p.by).id} className="size-5" />
                       {person(p.by).name}
                     </span>
-                    <span className={cn("ml-auto text-[0.68rem] font-display font-bold transition-colors duration-500", p.status === "accepted" ? "text-balkan-hi" : p.status === "pending" ? "text-gold-hi" : "text-rose-hi/80")}>{label(p)}</span>
+                    <span className={cn("ml-auto text-[0.7rem] font-display font-bold transition-colors duration-500", p.status === "accepted" ? "text-balkan-hi" : p.status === "pending" ? "text-gold-hi" : "text-rose-hi")}>{label(p)}</span>
                     {(p.note || p.reply) && (
                       <div className="mb-1 mt-1.5 grid basis-full gap-2.5 border-l border-line pl-2.5">
                         {p.note && <Comment who={person(p.by)} text={p.note} />}
@@ -331,7 +331,7 @@ export function SchedCard({ m, round, me, opp, week, open, viewer, readOnly = fa
         <Letters text={round} d={L} className="text-xs font-display font-bold text-rose-hi" />
         <AnimatePresence initial={false}>
           {agreed && (
-            <motion.span key="ok" {...fade} className="ml-auto inline-flex items-center gap-1 text-[0.68rem] font-display font-bold text-balkan-hi">
+            <motion.span key="ok" {...fade} className="ml-auto inline-flex items-center gap-1 text-[0.7rem] font-display font-bold text-balkan-hi">
               <Check className="size-3.5" strokeWidth={3} /> {t.sched.agreed}
             </motion.span>
           )}
