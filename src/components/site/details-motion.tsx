@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reducedMotion } from "@/lib/utils";
 
 const DUR = 450;
 const EASING = "cubic-bezier(0.4, 0, 0.2, 1)";
@@ -20,7 +21,7 @@ export function DetailsMotion() {
       if (!summary || !(d instanceof HTMLDetailsElement) || d.querySelector(":scope > summary") !== summary) return;
       const hit = target?.closest("a, button, input, select, textarea");
       if (hit && summary.contains(hit)) return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (reducedMotion()) return;
       e.preventDefault();
       const from = d.getBoundingClientRect().height;
       const prev = running.get(d);

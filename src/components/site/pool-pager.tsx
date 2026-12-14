@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, reducedMotion } from "@/lib/utils";
 import { useMeasure } from "@/lib/use-measure";
 import { Sparkle } from "./graphics";
 
@@ -40,8 +40,17 @@ export function UnderlineTabs({ names, colors, pos, onPick, animate, spark, clas
           }}
           role="tab"
           aria-selected={on === i}
+          tabIndex={on === i ? 0 : -1}
           onClick={() => onPick(i)}
-          className={cn("shrink-0 whitespace-nowrap pb-2 font-display text-sm font-black transition-colors duration-300", on === i ? "text-paper" : "text-ash hover:text-paper/80")}
+          onKeyDown={(e) => {
+            const n = names.length;
+            const to = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i + n - 1) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+            if (to < 0) return;
+            e.preventDefault();
+            tabs.current[to]?.focus();
+            onPick(to);
+          }}
+          className={cn("inline-flex min-h-11 shrink-0 sm:min-h-0 items-end whitespace-nowrap pb-2 font-display text-sm font-black transition-colors duration-300", on === i ? "text-paper" : "text-ash hover:text-paper/80")}
         >
           {n}
         </button>
@@ -76,7 +85,7 @@ export function PoolPager({ pages }: { pages: { name: string; color: string; nod
     cancelAnimationFrame(anim.current);
     const from = el.scrollLeft;
     const to = Math.min(i * stride(el), el.scrollWidth - el.clientWidth);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reducedMotion()) {
       el.scrollLeft = to;
       return;
     }

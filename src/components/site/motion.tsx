@@ -6,6 +6,7 @@ import { animate, motion, MotionConfig, useMotionValue, useTransform, type Varia
 import { useIntroSkip } from "./in-view";
 import { isLite, LITE } from "@/lib/lite";
 import { EASE } from "@/lib/ease";
+import { reducedMotion } from "@/lib/utils";
 
 
 // the boot script only catches known software renderers (firefox often reports the real gpu with acceleration off),
@@ -132,7 +133,7 @@ export function CountUp({ to, className, decimals = 0, suffix = "", delay = 0, d
   const shown = useTransform(value, (v) => v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix);
   useLayoutEffect(() => {
     if (skip === null) return;
-    if (skip || (snap && (isLite() || matchMedia("(prefers-reduced-motion: reduce)").matches))) {
+    if (skip || reducedMotion() || (snap && isLite())) {
       value.set(to);
       return;
     }
