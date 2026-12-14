@@ -45,7 +45,7 @@ function AlertCard({ alert, onSnooze }: { alert: Alert; onSnooze: (alert: Alert)
   const [failed, setFailed] = useState(false);
   const red = alert.level === "red";
   const button = cn("group/ab relative isolate inline-flex min-h-10 items-center justify-center gap-2 px-4 py-2 text-sm font-display font-black outline-none transition-colors disabled:opacity-60 hover:text-ink", red ? "text-white" : "text-on-fill");
-  const box = <SlantBg className={cn("transition-colors group-hover/ab:bg-paper group-focus-visible/ab:outline-2 group-focus-visible/ab:outline-offset-4 group-focus-visible/ab:outline-paper", red ? "bg-rose" : "bg-gold")} />;
+  const box = <SlantBg className={cn("transition-colors group-hover/ab:bg-paper group-focus-visible/ab:outline-2 group-focus-visible/ab:outline-offset-4 group-focus-visible/ab:outline-paper", red ? "bg-rose-fill" : "bg-gold")} />;
 
   const retry = () => {
     if (!alert.match || pending) return;

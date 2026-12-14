@@ -128,7 +128,7 @@ export function PhasePrompt({ current, next }: { current: string; next: string }
           className="in-pop group relative isolate inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-display font-bold text-white disabled:pointer-events-none disabled:opacity-60"
           style={cssVars({ "--d": "0.7s" })}
         >
-          <SlantBg className="bg-rose shadow-[3px_3px_0_0_var(--rose-deep)] group-hover:bg-rose-hi" />
+          <SlantBg className="bg-rose-fill shadow-[3px_3px_0_0_var(--rose-deep)] group-hover:bg-rose-hi" />
           <Check className="size-4" /> {t.admin.prompt.yes(name)}
         </button>
         <Link
