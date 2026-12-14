@@ -83,7 +83,7 @@ export default async function AdminMappools({ searchParams }: PageProps<"/admin/
               ].map((s) => (
                 <div key={s.k} className="border-l border-line pl-3">
                   <div>
-                    <div className="text-[0.62rem] font-display font-bold text-ash">{s.k}</div>
+                    <div className="text-[max(11px,0.7rem)] font-display font-bold text-ash">{s.k}</div>
                     <div className="num text-2xl text-paper">{s.v}</div>
                   </div>
                 </div>

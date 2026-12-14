@@ -8,7 +8,7 @@ import { SlantBg } from "@/components/site/slant";
 export function ModChip({ mod }: { mod: string }) {
   const c = modHi(MODS[mod].color);
   return (
-    <span className="relative isolate px-1.5 py-0.5 text-[0.65rem] font-display font-black" style={{ color: c }}>
+    <span className="relative isolate px-1.5 py-0.5 text-[max(11px,0.7rem)] font-display font-black" style={{ color: c }}>
       <SlantBg className="border" style={{ borderColor: c }} />
       {MODS[mod].short}
     </span>

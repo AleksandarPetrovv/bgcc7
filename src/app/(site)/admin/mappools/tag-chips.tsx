@@ -7,7 +7,7 @@ export function TagChips({ names, label, color, filled, className }: { names: st
   const c = modHi(color);
   return (
     <span className={cn("flex min-w-0 flex-wrap items-center gap-1", className)}>
-      {label && <span className="mr-0.5 text-[0.62rem] font-display font-bold text-ash">{label}</span>}
+      {label && <span className="mr-0.5 text-[max(11px,0.7rem)] font-display font-bold text-ash">{label}</span>}
       {names.map((n) => (
         <span
           key={n}

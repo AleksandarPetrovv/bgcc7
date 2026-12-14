@@ -29,7 +29,7 @@ function Pop({ action, slot, color, submit, tags, onClose }: Omit<Props, "icon">
           <SlantBg className="border" style={{ borderColor: modHi(color) }} />
           {slot}
         </span>
-        <button type="button" onClick={onClose} aria-label={t.admin.close} className="ml-auto grid size-8 place-items-center text-ash transition-colors hover:text-paper">
+        <button type="button" onClick={onClose} aria-label={t.admin.close} className="ml-auto grid size-11 place-items-center sm:size-8 text-ash transition-colors hover:text-paper">
           <X className="size-4" />
         </button>
       </div>
@@ -56,7 +56,7 @@ function Pop({ action, slot, color, submit, tags, onClose }: Omit<Props, "icon">
           </fieldset>
         )}
       </form>
-      {err && <p className="-mt-1.5 px-4 pb-3 text-xs font-display font-bold text-rose-hi">{err}</p>}
+      {err && <p role="alert" className="-mt-1.5 px-4 pb-3 text-xs font-display font-bold text-rose-hi">{err}</p>}
     </>
   );
 }
