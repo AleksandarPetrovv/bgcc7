@@ -111,7 +111,7 @@ export function TakeButton({ id, kind }: { id: string; kind: Exclude<TakeKind, "
   const show = useContext(Ctx);
   const Icon = kind === "drop" ? LogOut : Gavel;
   return (
-    <Btn type="button" small tone={kind === "drop" ? "outline" : "rose"} onClick={() => show(id)} className="min-h-8 px-3 text-[0.7rem]">
+    <Btn type="button" small tone={kind === "drop" ? "outline" : "rose"} onClick={() => show(id)} className="min-h-11 px-3 text-[max(11px,0.7rem)] sm:min-h-8">
       <Icon className="size-3.5" />
       {kind === "drop" ? t.admin.take.abandon : t.admin.take.take}
     </Btn>

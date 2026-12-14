@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ActionForm, Btn, Field } from "@/components/admin/form";
 import { useDict } from "@/components/site/lang";
 import { MapCard } from "@/components/site/match-dialog";
-import { Popup } from "@/components/site/popup";
+import { Popup, PopupTitle } from "@/components/site/popup";
 import { errorText, type ActionError } from "@/lib/action-result";
 import { EASE } from "@/lib/ease";
 import { slotColor } from "@/lib/format-plan";
@@ -102,7 +102,7 @@ export function ScoreEditor({ id, stamp, firstTo, names, maps, wiped }: { id: st
           inputClassName="num text-right"
         />
         <ModPick mods={p.mods} multi={multi} disabled={!played} label={t.admin.ms.modsOf(p.name)} onDone={(mods) => setMods(k, mods)} />
-        {!played && <span className="text-[0.6rem] font-display font-bold text-rose-hi">{t.admin.ms.noScore}</span>}
+        {!played && <span className="text-[max(11px,0.7rem)] font-display font-bold text-rose-hi">{t.admin.ms.noScore}</span>}
         {o.edited && changes.length === 0 && <ActionForm action={undoScore.bind(null, id, m.gameId, p.id)} submit={t.admin.ms.undo} ghost />}
       </>
     );
@@ -140,7 +140,7 @@ export function ScoreEditor({ id, stamp, firstTo, names, maps, wiped }: { id: st
             className="sticky bottom-4 z-20 mx-auto mt-6 flex w-full max-w-4xl items-center justify-end gap-3"
           >
             {fail && !pending && (
-              <span role="status" className="text-xs font-display font-bold text-rose-hi">
+              <span role="alert" className="text-xs font-display font-bold text-rose-hi">
                 {errorText(t, fail.error)}
               </span>
             )}
@@ -152,7 +152,7 @@ export function ScoreEditor({ id, stamp, firstTo, names, maps, wiped }: { id: st
       </AnimatePresence>
 
       <Popup open={ask === "maps"} onClose={() => setAsk(null)} tone="gold" shadow={6} className="p-5 sm:p-6">
-        <p className="pr-8 text-base font-display font-black leading-snug text-paper">{t.admin.ms.flipMaps(mapFlips.length)}</p>
+        <PopupTitle className="pr-8 text-base font-display font-black leading-snug text-paper">{t.admin.ms.flipMaps(mapFlips.length)}</PopupTitle>
         <ul className="mt-4 space-y-2.5">
           {mapFlips.map(({ m, from, to }) => (
             <li key={m.gameId} className="flex flex-wrap items-center gap-x-2.5 text-sm font-display font-bold">
@@ -163,7 +163,10 @@ export function ScoreEditor({ id, stamp, firstTo, names, maps, wiped }: { id: st
             </li>
           ))}
         </ul>
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
+          <Btn type="button" tone="outline" onClick={() => setAsk(null)}>
+            {t.sched.cancel}
+          </Btn>
           <Btn
             type="button"
             onClick={() => {
@@ -174,16 +177,13 @@ export function ScoreEditor({ id, stamp, firstTo, names, maps, wiped }: { id: st
           >
             {matchFlips ? t.admin.ms.cont : t.admin.ms.save}
           </Btn>
-          <Btn type="button" tone="outline" onClick={() => setAsk(null)}>
-            {t.sched.cancel}
-          </Btn>
         </div>
       </Popup>
 
       <Popup open={ask === "match"} onClose={() => setAsk(null)} tone="rose" shadow={12} className="max-w-lg border-4 p-6 sm:p-8">
         <div className="flex items-center gap-3 pr-8">
           <TriangleAlert className="size-7 shrink-0 text-rose-hi" aria-hidden />
-          <p className="text-lg font-display font-black leading-snug text-rose-hi">{t.admin.ms.flipMatch}</p>
+          <PopupTitle className="text-lg font-display font-black leading-snug text-rose-hi">{t.admin.ms.flipMatch}</PopupTitle>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-display font-black">
           <span className={WIN_TEXT[before ?? 0]}>{who(before, t.admin.ms.nobody)}</span>
@@ -207,18 +207,19 @@ export function ScoreEditor({ id, stamp, firstTo, names, maps, wiped }: { id: st
         ) : (
           <p className="mt-4 text-sm text-ash">{t.admin.ms.flipNoWipes}</p>
         )}
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <Btn type="button" tone="outline" onClick={() => setAsk(null)}>
+            {t.sched.cancel}
+          </Btn>
           <Btn
             type="button"
+            tone="danger"
             onClick={() => {
               setAsk(null);
               commit();
             }}
           >
             {t.admin.ms.flipMatchYes}
-          </Btn>
-          <Btn type="button" tone="outline" onClick={() => setAsk(null)}>
-            {t.sched.cancel}
           </Btn>
         </div>
       </Popup>

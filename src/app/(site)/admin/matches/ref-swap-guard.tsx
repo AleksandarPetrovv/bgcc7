@@ -36,7 +36,7 @@ export function RefSwapGuard({ live, lobby, from }: { live: boolean; lobby: bool
                   </motion.span>
                   <Name n={to || t.common.tbd} />
                 </div>
-                <p className="mt-4 text-sm text-paper/75">{r.text(to || t.common.tbd, from || t.common.tbd)}</p>
+                <p className="mt-4 text-sm text-paper">{r.text(to || t.common.tbd, from || t.common.tbd)}</p>
                 {lobby && <p className="mt-1.5 text-sm font-display font-bold text-gold-hi">{r.lobby}</p>}
               </>
             ),

@@ -27,7 +27,7 @@ const group = "relative border-t border-line pt-5";
 
 function Legend({ children }: { children: React.ReactNode }) {
   return (
-    <span className="absolute -top-3 left-0 isolate px-2 py-0.5 text-[0.62rem] font-display font-bold text-paper/80">
+    <span className="absolute -top-3 left-0 isolate px-2 py-0.5 text-[max(11px,0.7rem)] font-display font-bold text-paper">
       <SlantBg className="border border-line bg-ink" />
       {children}
     </span>
@@ -37,7 +37,7 @@ function Legend({ children }: { children: React.ReactNode }) {
 // a disabled fieldset disables every input, select and button inside it, custom dropdowns and date pickers included
 function Lock({ off, children }: { off: boolean; children: React.ReactNode }) {
   return (
-    <fieldset disabled={off} className="m-0 min-w-0 border-0 p-0 transition-opacity disabled:opacity-55">
+    <fieldset disabled={off} className="m-0 min-w-0 border-0 p-0 transition-opacity">
       {children}
     </fieldset>
   );
@@ -75,11 +75,11 @@ export function MatchCard({ m, t, locale, teams, refs, plays, host, runs, locked
       {/* equal side columns and a fixed-width middle keep the teams centred in the row */}
       <summary className="group/sum relative grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [&::-webkit-details-marker]:hidden">
         <span className="hidden min-w-0 flex-col gap-1 sm:flex">
-          <span className="hidden flex-col gap-1 md:flex">
-          <span className="text-[0.65rem] font-display font-bold leading-tight text-ash">{matchLabel(f, t, m.id)}</span>
+          <span className="flex flex-col gap-1">
+          <span className="text-[max(11px,0.7rem)] font-display font-bold leading-tight text-ash">{matchLabel(f, t, m.id)}</span>
           <span
             className={cn(
-              "relative isolate w-fit px-1.5 py-0.5 text-[0.6rem] font-display font-bold",
+              "relative isolate w-fit px-1.5 py-0.5 text-[max(11px,0.7rem)] font-display font-bold",
               { done: "text-balkan-hi", live: "text-rose-hi", soon: "text-azure-hi", tbd: "text-ash" }[status],
             )}
           >
@@ -97,7 +97,7 @@ export function MatchCard({ m, t, locale, teams, refs, plays, host, runs, locked
               {scored && score(n)}
             </span>
           ))}
-          <span className="num flex items-center gap-1.5 pl-3.5 text-[0.7rem] text-ash">
+          <span className="num flex items-center gap-1.5 pl-3.5 text-[max(11px,0.7rem)] text-ash">
             <CalendarClock className="size-3 shrink-0" />
             <span className="min-w-0 truncate">{m.startsAt ? dayTime(toSofiaInput(m.startsAt), locale.startsWith("bg") ? "bg" : "en") : t.common.tbd}</span>
             <span className="ml-auto shrink-0 font-display font-bold">{t.admin.mStatus[status]}</span>
@@ -154,6 +154,7 @@ export function MatchCard({ m, t, locale, teams, refs, plays, host, runs, locked
 
       <div className="border-t border-line pb-5 pl-4 pt-6">
         {locked && <p className="mb-4 text-xs font-display font-bold text-gold-hi">{t.admin.tooOld(REF_EDIT_DAYS)}</p>}
+        {!runs && !locked && <p className="mb-4 text-xs font-display font-bold text-gold-hi">{t.admin.notYourMatch}</p>}
         <Lock off={!runs || locked}>
         <ActionForm key={JSON.stringify(m)} action={saveMatch.bind(null, m.id)} className="space-y-5">
           <input type="hidden" name="stamp" value={matchStamp(m)} />
@@ -196,8 +197,8 @@ export function MatchCard({ m, t, locale, teams, refs, plays, host, runs, locked
                 </label>
               </div>
               {f.feed[m.id] && (
-                <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-xs font-display font-bold text-paper/85">
-                  <input type="checkbox" name="manual" defaultChecked={m.manual} className="size-4 accent-rose" />
+                <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-xs font-display font-bold text-paper sm:min-h-8">
+                  <input type="checkbox" name="manual" defaultChecked={m.manual} className="size-5 accent-rose" />
                   {t.admin.lockTeams}
                 </label>
               )}
