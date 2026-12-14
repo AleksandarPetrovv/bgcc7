@@ -82,7 +82,7 @@ export function Popup({
         >
           {children}
           {onClose && closeButton && (
-            <Dialog.Close aria-label={t.common.close} className="absolute right-2 top-2 z-10 p-2 text-ash transition-colors hover:text-paper">
+            <Dialog.Close aria-label={t.common.close} className="absolute right-0.5 top-0.5 z-10 p-3.5 text-ash transition-colors hover:text-paper">
               <X className="size-4" />
             </Dialog.Close>
           )}
