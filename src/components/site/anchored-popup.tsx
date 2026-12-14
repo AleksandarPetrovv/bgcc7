@@ -9,7 +9,7 @@ import { EASE } from "@/lib/ease";
 
 /** viewport coords; `up` = opens above, `top` is then the edge it hangs from */
 export type PopPlace = { left: number; top: number; width: number; up?: boolean };
-
+const EDGE = 8;
 
 function useAnchoredPopup(anchor: React.RefObject<HTMLElement | null>, open: boolean, onClose: () => void, place: (r: DOMRect) => PopPlace, box: React.RefObject<HTMLElement | null>) {
   const mounted = useMounted();
@@ -23,7 +23,10 @@ function useAnchoredPopup(anchor: React.RefObject<HTMLElement | null>, open: boo
     if (!open) return;
     const at = () => {
       const r = anchor.current?.getBoundingClientRect();
-      if (r) setPos(cb.current.place(r));
+      if (!r) return;
+      const p = cb.current.place(r);
+      const width = Math.min(p.width, window.innerWidth - 2 * EDGE);
+      setPos({ ...p, width, left: Math.max(EDGE, Math.min(p.left, window.innerWidth - EDGE - width)) });
     };
     at();
     window.addEventListener("resize", at);
@@ -76,15 +79,16 @@ export function AnchoredPopup({ anchor, open, onClose, place, chrome = true, ref
       {open && pos && (
         <motion.div
           ref={box}
-          initial={{ opacity: 0, scaleY: 0.6, y: pos.up ? 8 : -8 }}
-          animate={{ opacity: 1, scaleY: 1, y: 0 }}
-          exit={{ opacity: 0, scaleY: 0.7, y: pos.up ? 6 : -6, transition: { duration: 0.15 } }}
+          // a clip wipe instead of scaleY: scaling the box would squash its text
+          initial={{ opacity: 0, clipPath: pos.up ? "inset(40% -12px -12px -12px)" : "inset(-12px -12px 40% -12px)", y: pos.up ? 8 : -8 }}
+          animate={{ opacity: 1, clipPath: "inset(-12px -12px -12px -12px)", y: 0 }}
+          exit={{ opacity: 0, clipPath: pos.up ? "inset(30% -12px -12px -12px)" : "inset(-12px -12px 30% -12px)", y: pos.up ? 6 : -6, transition: { duration: 0.15 } }}
           transition={{ duration: 0.28, ease: EASE }}
           className={cn("fixed", chrome && "z-[70] overflow-hidden border border-rose bg-coal shadow-[6px_6px_0_0_var(--rose-deep)]", className)}
           style={{
             left: pos.left,
             width: pos.width,
-            ...(pos.up ? { bottom: window.innerHeight - pos.top, transformOrigin: "bottom" } : { top: pos.top, transformOrigin: "top" }),
+            ...(pos.up ? { bottom: window.innerHeight - pos.top } : { top: pos.top }),
           }}
           {...rest}
         >
