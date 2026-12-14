@@ -52,13 +52,13 @@ export function Countdown({ to, from, className }: { to: string; from?: string; 
   const pct = now === null || start === null || end <= start ? null : Math.min(1, Math.max(0, (now - start) / (end - start)));
   return (
     <>
-    <time dateTime={to} className={cn("num mt-1 flex w-fit items-start gap-x-4 whitespace-nowrap text-5xl text-paper", d >= 100 && "max-sm:text-4xl", className)}>
+    <time dateTime={to} className={cn("num mt-1 flex w-fit flex-wrap items-start gap-x-[min(1rem,5vw)] gap-y-2 whitespace-nowrap text-[length:min(3rem,15vw)] leading-none text-paper", d >= 100 && "max-sm:text-[length:min(2.25rem,12vw)] max-sm:leading-[1.111]", className)}>
       {[d, h, m].map((n, i) => (
-        <span key={i} className="flex items-start gap-x-4">
+        <span key={i} className="flex items-start gap-x-[min(1rem,5vw)]">
           {i > 0 && <span className="mt-[0.2em] h-[0.7em] w-0.5 skew-x-[-14deg] bg-rose/60" aria-hidden />}
           <span className="flex flex-col items-center">
             <Roll value={now === null ? "--" : i ? pad(n) : String(n)} />
-            <span className="mt-1 font-display text-[0.65rem] font-bold uppercase tracking-[0.14em] text-ash">{t.common.units[i]}</span>
+            <span className="mt-1 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ash">{t.common.units[i]}</span>
           </span>
         </span>
       ))}
