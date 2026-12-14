@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { snoozeMs, type Alert as SiteAlert, type HelperAlertKind } from "../../src/lib/relay-contract";
-import { ALERT_TEXT } from "./text";
+import { ALERT_LEVEL, ALERT_TEXT, SNOOZE } from "./text";
 
 export type Alert = Omit<SiteAlert, "kind"> & { kind: HelperAlertKind };
 
@@ -35,10 +35,17 @@ function AlertCard({ alert, onSnooze }: { alert: Alert; onSnooze: (minutes: numb
   };
   return (
     <article aria-labelledby={titleId} className={`alert-card ${alert.level} relative shrink-0 select-text border-2 border-(--alert) bg-coal p-[18px] shadow-[6px_6px_0_var(--alert-shadow)]`}>
-      <button type="button" title={`Snooze for ${minutes} minutes`} aria-label={`Snooze for ${minutes} minutes`} onClick={() => onSnooze(minutes)} className="absolute right-0.5 top-0.5 grid size-10 place-items-center text-ash hover:text-paper">
+      <button type="button" title={`Hide for ${minutes} minutes`} aria-label={`${SNOOZE} for ${minutes} minutes`} onClick={() => onSnooze(minutes)} className="absolute right-1 top-1 inline-flex min-h-8 items-center gap-1.5 px-2 text-xs font-extrabold text-ash hover:text-paper">
         {X}
+        {SNOOZE}
       </button>
-      <h2 id={titleId} className="text-balance pr-7 font-display text-base font-black leading-[1.35] text-(--alert-ink)">{text.title}</h2>
+      <p className="mb-1 flex items-center gap-1.5 pr-24 font-display text-[11px] font-bold text-(--alert-ink)">
+        <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3">
+          {alert.level === "red" ? <path d="M6 1l5.5 10h-11z" fill="currentColor" /> : <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" />}
+        </svg>
+        {ALERT_LEVEL[alert.level]}
+      </p>
+      <h2 id={titleId} className="text-balance font-display text-base font-black leading-[1.35] text-(--alert-ink)">{text.title}</h2>
       {alert.match?.label && <p className="mt-2 font-black [overflow-wrap:anywhere]">{alert.match.label}</p>}
       <p className="mt-3 text-[13px] leading-[1.55] text-paper/85">{text.means}</p>
       <ol className="mt-3 list-decimal space-y-[7px] pl-5 text-[13px] leading-[1.55] text-paper/85 marker:font-black marker:text-paper">
@@ -65,7 +72,7 @@ function AlertCard({ alert, onSnooze }: { alert: Alert; onSnooze: (minutes: numb
       )}
       {alert.detail && (
         <details className="mt-3 border-t border-line pt-1.5">
-          <summary className="w-fit cursor-pointer py-1 text-xs font-extrabold text-ash hover:text-paper">Details</summary>
+          <summary className="flex min-h-7 w-fit cursor-pointer items-center text-xs font-extrabold text-ash hover:text-paper">Details</summary>
           <pre className="mt-2 max-h-[120px] overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-normal text-paper/75 [overflow-wrap:anywhere]">{alert.detail}</pre>
         </details>
       )}
@@ -77,6 +84,7 @@ export function Alerts({ alerts }: { alerts: Alert[] }) {
   const [snoozes, setSnoozes] = useState<Record<string, number>>({});
   const [expanded, setExpanded] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const aside = useRef<HTMLElement>(null);
 
   const live = Object.entries(snoozes).filter(([id, until]) => until > now && alerts.some((a) => a.id === id));
   const snoozed = new Set(live.map(([id]) => id));
@@ -89,10 +97,23 @@ export function Alerts({ alerts }: { alerts: Alert[] }) {
     return () => clearTimeout(id);
   }, [nearest]);
 
-  if (!visible.length) return null;
+  const has = visible.length > 0;
+  useEffect(() => {
+    const el = aside.current;
+    if (!has || !el) return;
+    const root = document.documentElement.style;
+    const ro = new ResizeObserver(() => root.setProperty("--alerts-h", `${el.offsetHeight + 14}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.removeProperty("--alerts-h");
+    };
+  }, [has]);
+
+  if (!has) return null;
   return (
-    <aside aria-label="Match alerts" aria-live="polite" aria-relevant="additions" className="fixed inset-x-3.5 bottom-3.5 z-[9] flex max-h-[calc(100%-62px)] flex-col gap-3 overflow-y-auto overscroll-contain pb-2 pl-1.5 pr-2 pt-1.5 [scrollbar-color:var(--ash)_var(--coal)]">
-      {(expanded ? visible : visible.slice(0, 3)).map((a) => (
+    <aside ref={aside} aria-label="Match alerts" aria-live="polite" aria-relevant="additions" className="fixed inset-x-3.5 bottom-3.5 z-[9] flex max-h-[45%] flex-col gap-3 overflow-y-auto overscroll-contain pb-2 pl-1.5 pr-2 pt-1.5 [scrollbar-color:var(--ash)_var(--coal)]">
+      {(expanded ? visible : visible.slice(0, 1)).map((a) => (
         <AlertCard
           key={a.id}
           alert={a}
@@ -103,9 +124,9 @@ export function Alerts({ alerts }: { alerts: Alert[] }) {
           }}
         />
       ))}
-      {visible.length > 3 && (
+      {visible.length > 1 && (
         <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="min-h-10 shrink-0 border border-line bg-coal px-3 py-[9px] font-extrabold hover:border-gold">
-          {expanded ? "Show fewer" : `+${visible.length - 3} more`}
+          {expanded ? "Show fewer" : `+${visible.length - 1} more`}
         </button>
       )}
     </aside>
