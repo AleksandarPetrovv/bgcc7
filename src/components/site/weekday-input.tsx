@@ -6,7 +6,7 @@ import { CalendarDays, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useDict, useLang } from "./lang";
 import { dayFmt, dayMonth } from "@/lib/time";
 import { FORMAT } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, scrollBehavior } from "@/lib/utils";
 import { EASE } from "@/lib/ease";
 import { SlantBg } from "@/components/site/slant";
 import { AnchoredPopup } from "@/components/site/anchored-popup";
@@ -62,7 +62,7 @@ export function WeekdayInput({ value, onValue, kind = "datetime-local", name, re
   const calYear = m ? y : locked ? YEAR : new Date().getFullYear();
   const toggle = (k: typeof open) => setOpen((o) => (o === k ? null : k));
   const seg = (on: boolean) =>
-    cn("-mx-1 px-1 outline-none transition-colors duration-150 hover:bg-rose/20 hover:text-paper focus-visible:bg-rose/25", on && "bg-rose/30 text-paper");
+    cn("-mx-1 px-1 transition-colors duration-150 hover:bg-rose/20 hover:text-paper focus-visible:bg-rose/25", on && "bg-rose/30 text-paper");
 
   return (
     <div ref={field} role="group" data-field aria-label={aria} className={cn("group/dt relative isolate flex min-w-0 items-center pl-4 pr-3", className)}>
@@ -112,7 +112,7 @@ export function WeekdayInput({ value, onValue, kind = "datetime-local", name, re
           </button>
         )}
       </span>
-      <button type="button" aria-label={aria} onClick={() => toggle("cal")} className="ml-auto shrink-0 pl-2 text-ash outline-none transition-colors hover:text-paper focus-visible:text-rose-hi">
+      <button type="button" aria-label={aria} onClick={() => toggle("cal")} className="ml-auto shrink-0 pl-2 text-ash transition-colors hover:text-paper focus-visible:text-rose-hi">
         <CalendarDays className="size-4" />
       </button>
 
@@ -200,7 +200,7 @@ function Calendar({
     setDir(n);
     setMonth((x) => x + n);
   };
-  const arrow = "grid size-9 place-items-center text-ash outline-none transition-colors hover:bg-rose/15 hover:text-paper focus-visible:text-rose-hi disabled:pointer-events-none disabled:opacity-25";
+  const arrow = "grid size-9 place-items-center text-ash transition-colors hover:bg-rose/15 hover:text-paper focus-visible:text-rose-hi disabled:pointer-events-none disabled:opacity-25";
   return (
     <div className="p-4">
       <div className="mb-3 flex items-center gap-1">
@@ -244,7 +244,7 @@ function Calendar({
               animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE, delay: Math.min(lead + i, 30) * 0.006 } }}
               onClick={() => onPick(month, day)}
               className={cn(
-                "group/d relative isolate grid h-9 place-items-center font-display text-sm font-bold tabular-nums outline-none transition-colors",
+                "group/d relative isolate grid h-9 place-items-center font-display text-sm font-bold tabular-nums transition-colors",
                 on ? "text-white" : "text-paper/80 hover:text-paper focus-visible:text-paper",
               )}
             >
@@ -306,7 +306,7 @@ function Wheel({ items, cur, onPick }: { items: number[]; cur: number; onPick: (
       const from = goal >= 0 ? goal : Math.round(el.scrollTop / rowH());
       goal = Math.max(0, Math.min(items.length - 1, from + Math.sign(acc)));
       acc = 0;
-      el.scrollTo({ top: goal * rowH(), behavior: "smooth" });
+      el.scrollTo({ top: goal * rowH(), behavior: scrollBehavior() });
     };
     const end = () => (goal = -1);
     el.addEventListener("wheel", wheel, { passive: false });
@@ -334,9 +334,9 @@ function Wheel({ items, cur, onPick }: { items: number[]; cur: number; onPick: (
           <button
             key={n}
             type="button"
-            onClick={() => ref.current?.scrollTo({ top: i * rowH(), behavior: "smooth" })}
+            onClick={() => ref.current?.scrollTo({ top: i * rowH(), behavior: scrollBehavior() })}
             className={cn(
-              "flex h-10 w-full snap-center snap-always items-center justify-center font-display font-bold tabular-nums outline-none transition-[color,font-size,opacity] duration-150",
+              "flex h-10 w-full snap-center snap-always items-center justify-center font-display font-bold tabular-nums transition-[color,font-size,opacity] duration-150",
               dist === 0 ? "text-xl text-paper" : dist === 1 ? "text-base text-paper/55" : "text-sm text-paper/20",
             )}
           >
