@@ -114,10 +114,10 @@ export function PickemsView({ osuId, saved, leaderboard, open: openAtLoad, close
       </PageTitle>
 
       <div className="mb-6 grid grid-cols-1 gap-3 sm:mb-8 sm:gap-4 lg:grid-cols-[2fr_1fr]">
-        <div className="grid grid-cols-3 border-b border-line sm:grid-cols-5">
+        <div className="grid grid-cols-2 border-b border-line sm:grid-cols-5">
           {points.map(([k, v], i) => (
-            <div key={k} className="in-flip p-2.5 pl-0 last:col-span-2 sm:p-3 sm:pl-0 sm:last:col-span-1" style={{ "--i": i, "--s": "0.08s", "--d": "0.15s" } as React.CSSProperties}>
-              <div className="min-h-[2lh] text-[0.6rem] font-display font-bold leading-tight text-ash sm:text-[0.65rem]">{k}</div>
+            <div key={k} className="in-flip p-2.5 pl-0 pr-1.5 last:col-span-2 sm:p-3 sm:pl-0 sm:last:col-span-1" style={{ "--i": i, "--s": "0.08s", "--d": "0.15s" } as React.CSSProperties}>
+              <div className="min-h-[2lh] text-[0.7rem] font-display font-bold leading-tight text-ash">{k}</div>
               <div className="in-pop num origin-left text-2xl sm:text-3xl text-balkan-hi [--d:0.45s]">
                 {v}
                 <span className="text-base text-ash"> {t.common.pts}</span>
@@ -128,7 +128,7 @@ export function PickemsView({ osuId, saved, leaderboard, open: openAtLoad, close
         <div className="in-right relative flex flex-wrap items-center gap-4 border-b border-line py-4 [--d:0.3s]">
           <span className="absolute -bottom-[7px] left-0 size-2.5 rotate-45 bg-rose" aria-hidden />
           <div>
-            <div className="text-[0.65rem] font-display font-bold text-rose-hi">{t.pickems.yourPicks}</div>
+            <div className="text-[0.7rem] font-display font-bold text-rose-hi">{t.pickems.yourPicks}</div>
             <div className="in-pop num origin-left text-3xl [--d:0.55s]">
               {made} / {total}
             </div>
@@ -175,7 +175,7 @@ export function PickemsView({ osuId, saved, leaderboard, open: openAtLoad, close
               <span className="num whitespace-nowrap text-right text-2xl leading-none text-balkan-hi">
                 {e.points} <span className="text-base text-ash">{t.common.pts}</span>
               </span>
-              <span className="num hidden items-center justify-end gap-1 text-lg leading-none text-paper/70 sm:flex">
+              <span className="num hidden items-center justify-end gap-1 text-lg leading-none text-ash sm:flex">
                 {e.correct} <Check className="size-4" aria-label={t.pickems.correct} />
               </span>
               <span className="hidden justify-end sm:flex">
@@ -187,6 +187,9 @@ export function PickemsView({ osuId, saved, leaderboard, open: openAtLoad, close
                   {t.pickems.viewBracket}
                 </Link>
               </span>
+              <Link href={pickemsHref(e.username)} scroll={false} className="col-span-2 col-start-2 -mt-1 inline-flex min-h-11 items-center whitespace-nowrap text-xs font-display font-bold text-rose-hi hover:text-paper sm:hidden">
+                {t.pickems.viewBracket}
+              </Link>
             </div>
           ))}
         </InView>
