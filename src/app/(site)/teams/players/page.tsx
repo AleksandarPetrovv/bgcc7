@@ -38,7 +38,7 @@ export default async function Players() {
       rel="noreferrer"
       className={cn(
         "me-ring iv iv-self in-up group relative flex items-center gap-2.5 border-b border-line py-3 pl-2 pr-2 transition-colors hover:border-balkan/60",
-        out && "opacity-45 grayscale transition-[opacity,filter] duration-300 hover:opacity-80 hover:grayscale-0",
+        out && "opacity-65 grayscale transition-[opacity,filter] duration-300 hover:opacity-80 hover:grayscale-0",
       )}
     >
       <span className="num min-w-9 shrink-0 text-center text-lg font-black text-gold-hi" title={t.common.seed}>

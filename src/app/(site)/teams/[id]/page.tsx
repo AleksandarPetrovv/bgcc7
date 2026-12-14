@@ -52,7 +52,7 @@ export default async function TeamPage({ params }: PageProps<"/teams/[id]">) {
                 ] as [string, React.ReactNode][]
               ).map(([k, v], i) => (
                 <div key={k} className="in-up" style={{ "--i": i, "--s": "0.1s", "--d": "0.7s" } as React.CSSProperties}>
-                  <div className="text-[0.65rem] font-display font-bold text-rose-hi">{k}</div>
+                  <div className="text-[0.7rem] font-display font-bold text-rose-hi">{k}</div>
                   <div className="num whitespace-nowrap text-[clamp(1.25rem,5.6vw,1.875rem)] sm:text-3xl">{v}</div>
                 </div>
               ))}
