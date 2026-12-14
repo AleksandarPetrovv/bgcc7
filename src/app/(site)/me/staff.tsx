@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { SlantBg, SlantButton } from "@/components/site/slant";
 import { Countdown } from "@/components/site/countdown";
 import { at } from "@/components/site/rich";
@@ -22,6 +22,7 @@ import { Pfp } from "@/components/site/pfp";
 import type { Match, Team } from "@/lib/data";
 import { roundName, type Dict } from "@/lib/i18n/dict";
 import { cardLabels, sourceLabel } from "@/lib/matches";
+import { editLocked } from "@/lib/edit-lock";
 import { nameKey } from "@/lib/names";
 import { ROLE_ICON } from "@/lib/role-icons";
 import { can, type Role } from "@/lib/roles";
@@ -79,6 +80,7 @@ export async function staffCards({ t, lang, locale, me, roles, matches, teams, s
       (names.length ? await db.select({ username: users.username, avatar: avatarCol }).from(users).where(inArray(sql`lower(replace(${users.username}, ' ', '_'))`, names)) : []).map((u) => [nameKey(u.username), u.avatar]),
     );
     const links = duties.filter((d) => d.href);
+    const runs = (m: Match) => roles.includes("referee") && staffHas(m.referee, key) && !editLocked(roles, m.datetime);
     out.push(
       <Card key="matches" title={t.me.staff.matches} i={out.length} className="lg:col-span-2" body="pt-0">
         {mine.length === 0 ? (
@@ -95,7 +97,16 @@ export async function staffCards({ t, lang, locale, me, roles, matches, teams, s
                     {d && <div className="num whitespace-nowrap text-xs text-ash sm:mt-1.5">{fmtSofiaDay(d, locale)}</div>}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-display font-bold text-rose-hi">{cardLabels(f, t, m)[0]}</div>
+                    <div className="flex">
+                      <Link
+                        href={runs(m) ? `/admin/matches/${m.id}` : `/matches/${m.id}`}
+                        aria-label={t.me.staff.openMatch(cardLabels(f, t, m)[0])}
+                        className="group/open relative inline-flex max-w-full items-center gap-1 text-xs font-display font-bold text-rose-hi before:absolute before:inset-x-0 before:-inset-y-3.5 before:content-['']"
+                      >
+                        <span className="truncate group-hover/open:underline">{cardLabels(f, t, m)[0]}</span>
+                        <ArrowUpRight className="size-3.5 shrink-0" aria-hidden />
+                      </Link>
+                    </div>
                     <div className="mt-2 flex min-w-0 flex-col gap-1.5 text-sm sm:flex-row sm:items-center sm:gap-3 sm:text-base">
                       <TeamName team={teams.find((x) => x.id === m.team1.id)} fallback={sourceLabel(f, t, m.id, 1)} />
                       <span className="heading-slam hidden text-xs text-ash sm:block">{t.common.vs}</span>
