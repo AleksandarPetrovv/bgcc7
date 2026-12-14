@@ -40,10 +40,10 @@ function Side({ id, flip, lost, small, at }: { id: string; flip?: boolean; lost?
         <>
           {!small && (
             <span className="-mb-1 hidden h-4 items-end justify-center sm:flex">
-              <MeTag t={team.id} className="me-tag-plain text-[0.65rem]" />
+              <MeTag t={team.id} className="me-tag-plain text-[0.7rem]" />
             </span>
           )}
-          <Link href={teamHref(team)} className="shrink-0">
+          <Link href={teamHref(team)} className="shrink-0" tabIndex={-1} aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={team.image} alt="" className={cn("in-pop rounded-full object-cover", small ? "size-10" : "size-14 sm:size-20", lost && "opacity-50")} style={at(0.25)} />
           </Link>
@@ -53,11 +53,11 @@ function Side({ id, flip, lost, small, at }: { id: string; flip?: boolean; lost?
             </Link>
             {!small && (
               <span className="sm:hidden">
-                <MeTag t={team.id} className="me-tag-plain text-[0.55rem]" />
+                <MeTag t={team.id} className="me-tag-plain text-[0.7rem]" />
               </span>
             )}
           </span>
-          <span className={cn("in-up hidden gap-3 text-[0.6rem] font-display font-bold text-ash", !small && "sm:flex")} style={at(0.5)}>
+          <span className={cn("in-up hidden gap-3 text-[0.7rem] font-display font-bold text-ash", !small && "sm:flex")} style={at(0.5)}>
             <span>
               {t.common.seed} <span className="num text-sm text-paper">{team.seed}</span>
             </span>
@@ -108,7 +108,7 @@ export function MatchRow({ match, live, small, label, delay = 0 }: { match: Matc
   const teams = [teamById(match.team1.id), teamById(match.team2.id)];
   const eye = useResultsEye() && match.links.length > 0 && hasResults(match);
   const when = w ? w : small || (match.team1.id && match.team2.id) ? t.common.tbd : "—";
-  const dateCls = "num flex h-5 max-w-full items-center gap-2 whitespace-nowrap px-2 text-[0.7rem] italic leading-none text-paper/70 sm:text-[0.8rem]";
+  const dateCls = "num flex h-5 max-w-full items-center gap-2 whitespace-nowrap px-2 text-[0.7rem] italic leading-none text-ash sm:text-[0.8rem]";
   const dateLine = (
     <div className={cn("in-drop", dateCls)} style={at(small ? 0.5 : 0.05)}>
       {label && <FitLabel labels={label} className="font-display text-xs font-bold text-rose-hi" />}
