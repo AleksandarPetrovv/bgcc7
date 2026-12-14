@@ -14,9 +14,11 @@
   --color-coal: var(--coal);
   --color-slate: var(--slate);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-paper: var(--paper);
   --color-on-fill: var(--on-fill);
   --color-rose: var(--rose);
+  --color-rose-fill: var(--rose-fill);
   --color-rose-deep: var(--rose-deep);
   --color-rose-hi: var(--rose-hi);
   --color-balkan: var(--balkan);
@@ -120,9 +122,9 @@
     scrollbar-color: var(--line) var(--ink);
     -webkit-tap-highlight-color: transparent;
   }
-  /* 18px root at 1920, a bit under linear above it (22.8px at 2560, 32.4px at 3840) so big screens don't look zoomed */
+  /* never under 16px (laptops at 1280 used to drop to 13px); 18px root at 1920, a bit under linear above it (22.8px at 2560, 32.4px at 3840) so big screens don't look zoomed */
   @media (min-width: 1280px) {
-    html { font-size: calc(0.75vw + 3.6px); }
+    html { font-size: max(16px, calc(0.75vw + 3.6px)); }
   }
   body {
     @apply text-paper;
